@@ -1,0 +1,93 @@
+const $=id=>document.getElementById(id);
+const moves={
+ push:["Tempo push-up","8–12 reps","Keep a straight line from heels to head. Lower for two counts, then press the floor away. Use your knees to reduce the load."],
+ row:["Self-resisted row","6–8 each side","Reach one arm forward and hold its wrist with your other hand. Draw your elbow toward your ribs against steady hand pressure. Switch halfway."],
+ lunge:["Reverse lunge","6–10 each side","Step one foot back, lower with control, then drive through the front foot. Alternate sides."],
+ dead:["Dead bug","6–8 each side","Lie on your back with knees above hips. Exhale and reach opposite arm and leg away while keeping your ribs down."],
+ squat:["Pause squat","10–15 reps","Sit down between your hips, pause briefly, and stand tall. Keep both feet planted."],
+ plank:["Forearm plank","20–35 sec","Place elbows below shoulders, squeeze glutes and breathe steadily. Rest once your hips start to sag."],
+ pike:["Pike push-up","6–10 reps","Lift hips into an inverted V. Bend elbows and lower your head slightly forward of your hands, then press up."],
+ prone:["Prone W raise","10–15 reps","Lie face down with bent elbows in a W. Lift hands and elbows slightly, keeping your neck long. Pause, then lower."],
+ side:["Side plank","15–20 sec per side","Stack your feet or stagger them. Lift hips with your elbow beneath your shoulder. Switch sides halfway."],
+ bridge:["Single-leg bridge","6–10 each side","Lie on your back, plant one heel, and lift the other foot. Raise your hips without twisting. Switch halfway."],
+ hinge:["Single-leg hip hinge","6–8 each side","Soften the standing knee, send your hips back, and reach the free leg behind you. Keep your hips level."],
+ bicycle:["Slow bicycle crunch","10–16 total · 5–8 per side","Lie on your back with knees lifted and fingertips light behind your head. Turn one shoulder toward the opposite knee as the other leg extends. Pause briefly, then switch. Count each side as one rep."],
+ split:["Split squat","6–10 each side","Set a long staggered stance. Bend both knees, keep the front heel down, then stand. Switch halfway."],
+ calf:["Single-leg calf raise","8–12 each side","Rise onto the ball of one foot with control, pause, then lower. Touch a wall for balance."],
+ hollow:["Hollow hold","15–30 sec","Lie on your back and curl shoulders off the floor. Keep lower back grounded. Bend knees to make the hold easier."]
+};
+const stretches = [
+ {name:"Standing calf stretch", cue:"Face a wall with your hands resting on it. Step the stretching leg back, point your toes forward and ease the heel down."},
+ {name:"Cross-body shoulder stretch", cue:"Bring the stretching arm across your chest. Support it above the elbow with your other arm and let the shoulder drop."},
+ {name:"Seated side reach", cue:"Sit comfortably. Rest one hand beside you and reach the stretching arm overhead, leaning gently toward the planted hand."},
+ {name:"Reclined figure four", cue:"Lie on your back with knees bent. Cross the stretching ankle over the opposite thigh. If comfortable, draw that thigh toward you."},
+ {name:"Knee to chest", cue:"Lie on your back with both knees bent. Draw the stretching knee gently toward your chest while the other foot rests on the floor."}
+];
+const stretchRounds = [2, 3, 4, 6];
+const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", tag:"COOLDOWN + WIND-DOWN"};
+const options=[
+ {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",tag:"FULL BODY",sets:[["squat","push","row"],["lunge","push","row","dead"],["squat","push","row","side"],["split","push","row","hinge","dead","plank"]]},
+ {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",tag:"UPPER BODY",sets:[["push","row","prone"],["push","row","pike","prone"],["pike","row","push","prone"],["push","row","pike","prone","bicycle","side"]]},
+ {name:"Ground Control",desc:"Single-leg strength and a steady core.",tag:"LEGS + CORE",sets:[["split","bridge","side"],["lunge","hinge","bridge","dead"],["split","bridge","squat","side"],["lunge","hinge","bridge","calf","dead","hollow"]]},
+ stretchRoutine
+];
+const durations=[10,15,20,30], warm=[2,2,3,5], rounds=[2,3,4,4];
+let d=1,r=0,plan=[],pos=0,deadline=0,paused=null,job=null,view="home";
+const stamps=[
+ '<path d="M12 36h49m-44-1V24h40v11M21 24v-4h30v4M27 20v-4h17v4M30 16l5-5 6 5M24 27v7m6-7v7m7-7v7m7-7v7m7-7v7"/>',
+ '<path d="m11 37 16-22 9 14 6-9 17 17zm11-15 5 3 3-4m7 7 5 2 3-4"/><circle cx="49" cy="14" r="3"/>',
+ '<path d="M11 33h50M14 31c8-1 12-9 16-17m12 0c5 10 9 16 16 17M30 11v27m12-27v27M30 16q6 12 12 0m-22 13v4m5-11v11m11-10v10m12-9v9m5-5v5"/>'
+];
+stamps.push('<path d="M45 13a12 12 0 1 0 9 18 14 14 0 0 1-9-18zM17 34h11m-8-5h8"/>');
+function stamp(i){return '<svg class="stamp" aria-hidden="true" viewBox="0 0 72 52" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="68" height="48" rx="3" stroke-dasharray="2 1"/><rect x="6" y="6" width="60" height="40" rx="1"/>'+stamps[i]+'<path d="M19 41h34" stroke-dasharray="2 2"/></svg>'}
+const current=()=>options[r],list=()=>current().sets[d];
+function home(){
+ $('times').innerHTML=durations.map((t,i)=>'<button aria-pressed="'+(d===i)+'" data-d="'+i+'">'+t+' min</button>').join('');
+ $('cards').innerHTML=options.map((o,i)=>'<button class="card" data-r="'+i+'" aria-pressed="'+(r===i)+'"><div class="cardtop">'+stamp(i)+'<span class="choice">'+(r===i?'✓':'')+'</span></div><h3>'+o.name+'</h3><p>'+o.desc+'</p><span class="tag">'+o.tag+'</span></button>').join('');
+ const details = current() === stretchRoutine
+   ? stretches.length + ' stretches · ' + stretchRounds[d] + ' passes'
+   : list().length + ' strength moves · ' + rounds[d] + ' rounds';
+ $('ticket').innerHTML='<div><div class="eyebrow">YOUR SESSION</div><h2>'+current().name+'</h2><p>'+durations[d]+' minutes · '+details+' · No equipment</p></div><div class="actions"><button class="link" data-act="preview">View routine</button><button class="primary" data-act="start">▷ &nbsp; Start session</button></div>';
+}
+function show(title,content){$('dialogContent').innerHTML='<div class="top"><div class="eyebrow">'+title+'</div><button class="close" data-act="exit" aria-label="Close">×</button></div>'+content;if(!$('modal').open)$('modal').showModal()}
+function row(a,b){return '<div class="row"><span>'+a+'</span><small>'+b+'</small></div>'}
+function preview(){view="preview";
+ if (current() === stretchRoutine) {
+   show('SESSION BRIEF', '<h2>Stretches</h2><p>' + durations[d] + ' minutes · ' + stretchRounds[d] + ' passes</p><p>Move slowly into a comfortable stretch and breathe easily. Each 30-second interval includes time to change sides or get into position.</p>' + stretches.map(move => row(move.name, '30 sec each side')).join('') + '<button class="primary" data-act="start">Start session</button>');
+   return;
+ }
+ show('SESSION BRIEF','<h2>'+current().name+'</h2><p>'+durations[d]+' minutes · Bodyweight</p>'+row('Dynamic warm-up',warm[d]+' min')+'<h3>'+rounds[d]+' rounds</h3><p class="muted">40 seconds per move, then 20 seconds to recover. Finish your reps early and use the remaining time to rest.</p>'+list().map(k=>row(moves[k][0],moves[k][1])).join('')+row('Easy cooldown',(d===0?2:1)+' min')+'<button class="primary" data-act="start">Start session</button>')}
+function guide(){view="guide";show('FIELD GUIDE','<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p></div>')}
+function makePlan(){
+ if (current() === stretchRoutine) {
+   const intervals = [];
+   for (let pass = 1; pass <= stretchRounds[d]; pass++) {
+     for (const move of stretches) {
+       for (const side of ['Left', 'Right']) {
+         intervals.push({title:move.name, target:side + ' side', cue:move.cue, phase:'Stretch pass ' + pass + ' of ' + stretchRounds[d], sec:30});
+       }
+     }
+   }
+   return intervals;
+ }
+ const res=[];for(let m=0;m<warm[d];m++)for(const [title,cue] of [['March and reach','March in place and sweep your arms overhead. Gradually lengthen each reach.'],['Hinge, squat and sweep','Alternate an easy hip hinge and a shallow squat, sweeping your arms forward. Build range gradually.']])res.push({title,cue,phase:'Dynamic warm-up',target:'Easy, continuous movement',sec:30});
+ for(let n=1;n<=rounds[d];n++)for(const k of list()){let [title,target,cue]=moves[k];res.push({title,target,cue,phase:'Round '+n+' of '+rounds[d],sec:40},{title:'Recover',target:'20 seconds',cue:'Breathe easily and get into position for the next movement.',phase:'Recovery',sec:20})}
+ res.push({title:'Walk it out',target:'Easy breathing',cue:'Walk slowly around the room. Let your breathing settle.',phase:'Cooldown',sec:d===0?120:60});return res;
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function start(){clearInterval(job);plan=makePlan();pos=0;paused=null;view="run";deadline=Date.now()+plan[0].sec*1000;renderRun();job=setInterval(tick,200)}
+function renderRun(){const x=plan[pos];show(x.phase.toUpperCase(),'<h2>'+x.title+'</h2><p><strong>'+x.target+'</strong></p><p>'+x.cue+'</p><div class="timer" id="clock"></div><div class="bar"><div id="fill"></div></div><p id="remaining" class="muted"></p><p class="muted">'+(plan[pos+1]?'Up next · '+plan[pos+1].title:'Final interval')+'</p><div class="runneractions"><button class="primary" data-act="pause">'+(paused===null?'Pause':'Resume')+'</button><button class="secondary" data-act="next">Next</button></div>');paint()}
+function paint(){let s=Math.max(0,Math.ceil((paused??(deadline-Date.now()))/1000));$('clock').textContent=fmt(s);$('remaining').textContent=fmt(s+plan.slice(pos+1).reduce((t,v)=>t+v.sec,0))+' left in session';$('fill').style.width=(100*(1-s/plan[pos].sec))+'%'}
+function complete(){clearInterval(job);view='done';show('SESSION COMPLETE','<h2>Nicely done.</h2><p>You’ve reached the end of '+current().name+'.</p><button class="primary" data-act="exit">Back to workouts</button>')}
+function tick(){if(paused!==null||view!=='run')return;let old=pos;while(Date.now()>=deadline){if(++pos===plan.length){complete();return}deadline+=plan[pos].sec*1000}if(old!==pos)renderRun();else paint()}
+function exitModal(){if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';show('SESSION PAUSED','<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
+function end(){clearInterval(job);view='home';$('modal').close()}
+function resume(){deadline=Date.now()+paused;paused=null;view='run';renderRun()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d!==undefined){d=+b.dataset.d;home();$('times').children[d].focus();return}if(b.dataset.r!==undefined){r=+b.dataset.r;home();$('cards').children[r].focus();return}const a=b.dataset.act;if(b.id==='guide')guide();if(b.id==='workouts')$('times').scrollIntoView({block:'center',behavior:'smooth'});if(a==='preview')preview();if(a==='start')start();if(a==='exit')exitModal();if(a==='resume')resume();if(a==='end')end();if(a==='pause'){if(paused===null){paused=Math.max(0,deadline-Date.now());renderRun()}else resume()}if(a==='next'){if(++pos===plan.length){complete();return}deadline=Date.now()+plan[pos].sec*1000;if(paused!==null)paused=plan[pos].sec*1000;renderRun()}});
+$('modal').addEventListener('cancel',e=>{e.preventDefault();exitModal()});home();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Offline setup could not finish.', error);
+  });
+}
