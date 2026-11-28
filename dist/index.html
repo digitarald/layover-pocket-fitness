@@ -10,9 +10,6 @@
 </symbol><symbol id="icon-pause" viewBox="0 0 24 24">
   <rect x="14" y="3" width="5" height="18" rx="1" />
   <rect x="5" y="3" width="5" height="18" rx="1" />
-</symbol><symbol id="icon-skip-forward" viewBox="0 0 24 24">
-  <path d="M21 4v16" />
-  <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />
 </symbol></defs></svg><header><div class="headin"><a class="brand" href="./"><span class="brandmark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></span> Layover</a><nav><button id="workouts" class="navactive">Workouts</button><button id="guide">Field guide</button></nav></div></header><main><section class="hero"><div class="hero-copy"><h1>The travel<br><i>workout.</i></h1><p>Strength and stretching sessions in 10–30 minutes. All you need is floor space.</p></div><div class="hero-art"><div class="photo"></div></div></section><section class="picker"><div class="sectionhead"><h2>Choose a routine</h2></div><div id="times" role="group" aria-label="Session duration"></div></section><div id="cards" class="cards" role="group" aria-label="Routine choice"></div><section class="ticket" id="ticket"></section></main><footer><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg> &nbsp; Layover</span> Travel Fitness Club</footer><section id="sessionStage" class="stage" aria-label="Guided session" hidden>
   <div class="stage-head">
     <div class="session-heading"><span id="stageRoutine"></span><span id="stagePhase"></span></div>
@@ -20,17 +17,15 @@
   </div>
   <div class="exercise-layout">
     <h1 id="stageTitle" tabindex="-1"></h1>
-    <div class="exercise-metrics">
-      <p id="stageTarget"></p>
-      <div class="stage-time"><span id="clockLabel" class="sr-only">Time left in interval</span><div id="clock" role="timer" aria-live="off" aria-labelledby="clockLabel"></div>
-        <svg class="second-scale" preserveAspectRatio="none" viewBox="0 0 300 14" aria-hidden="true" focusable="false">
-          <defs><clipPath id="secondsLeft"><rect id="scaleClip" width="300" height="14"></rect></clipPath></defs>
-          <path id="scaleMarks"></path><use href="#scaleMarks" clip-path="url(#secondsLeft)"></use>
-        </svg>
-      </div>
+    <p id="stageTarget"></p>
+    <div class="stage-time"><span id="clockLabel" class="sr-only">Time left in interval</span><div id="clock" role="timer" aria-live="off" aria-labelledby="clockLabel"></div>
+      <svg class="second-scale" preserveAspectRatio="none" viewBox="0 0 300 14" aria-hidden="true" focusable="false">
+        <defs><path id="scaleMarks"></path><clipPath id="secondsLeft"><rect id="scaleClip" width="300" height="14"></rect></clipPath></defs>
+        <use href="#scaleMarks" class="scale-track"></use><use href="#scaleMarks" class="scale-active" clip-path="url(#secondsLeft)"></use>
+      </svg>
     </div>
     <p id="stageCue"></p>
   </div>
-  <div class="stage-dock"><div class="stage-route"><div id="fill"></div></div><div class="stage-foot"><div><p id="stageNext"></p><span id="remaining"></span></div><div class="stage-buttons"><button id="stagePause" data-act="pause">Pause</button><button id="stageNextButton" data-act="next">Next</button></div></div></div>
+  <div class="stage-dock"><div class="stage-route"><div id="fill"></div></div><div class="stage-foot"><div><p id="stageNext"></p><span><span id="remaining"></span><span class="sr-only"> in session</span></span></div><div class="stage-buttons"><button id="stagePause" data-act="pause">Pause</button><button id="stageNextButton" data-act="next">Next</button></div></div></div>
   <span class="sr-only" id="stageAnnounce" role="status"></span>
 </section><dialog id="modal"><div id="dialogContent"></div></dialog></body></html>

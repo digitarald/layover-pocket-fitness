@@ -71,6 +71,20 @@ function makePlan(){
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 let sessionTotal = 0;
 let secondsAfter = 0;
+let lastPaintedSecond = null;
+
+function showTarget(target) {
+  const element = $('stageTarget');
+  const parts = target.match(/^(.*?)( each side| per side| · .+)$/);
+  if (!parts) {
+    element.textContent = target;
+    return;
+  }
+  const detail = document.createElement('span');
+  detail.className = 'target-detail';
+  detail.textContent = parts[2];
+  element.replaceChildren(parts[1], detail);
+}
 function start() {
   clearInterval(job);
   if ($('modal').open) $('modal').close();
@@ -99,11 +113,13 @@ function renderRun() {
   $('sessionStage').classList.toggle('resting', Boolean(preparing));
   $('stagePhase').textContent = paused === null ? step.phase : 'Paused · ' + step.phase;
   $('stageTitle').textContent = preparing ? 'Rest' : step.title;
-  $('stageTarget').textContent = preparing ? '' : step.target;
+  showTarget(preparing ? '' : step.target);
   $('stageCue').textContent = preparing ? 'Breathe easily until the timer ends.' : step.cue;
   $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? 'Recovery remaining' : 'Interval remaining';
   $('stagePause').innerHTML = paused === null ? icon('pause') + ' Pause' : icon('play') + ' Resume';
-  const nextName = next?.title === step.title ? next.target : next?.title;
+  let nextName = next?.title;
+  if (next?.phase === 'Recovery') nextName = 'Rest';
+  if (next?.title === step.title) nextName = next.target;
   $('stageNext').textContent = next ? 'Up next · ' + nextName : 'Final interval';
   $('stageNextButton').textContent = next ? 'Next' : 'Finish';
   $('stageAnnounce').textContent = [$('clockLabel').textContent, $('stagePhase').textContent, $('stageTitle').textContent, $('stageTarget').textContent].join('. ');
@@ -116,10 +132,13 @@ function renderRun() {
   });
   $('scaleMarks').setAttribute('d', marks.join(' '));
   secondsAfter = plan.slice(pos + 1).reduce((sum, part) => sum + part.sec, 0);
+  lastPaintedSecond = null;
   paint();
 }
 function paint() {
   const seconds = Math.max(0, Math.ceil((paused ?? (deadline - Date.now())) / 1000));
+  if (seconds === lastPaintedSecond) return;
+  lastPaintedSecond = seconds;
   const left = seconds + secondsAfter;
   $('clock').textContent = fmt(seconds);
   $('scaleClip').setAttribute('width', 300 * seconds / plan[pos].sec);
@@ -137,7 +156,7 @@ function complete() {
   $('stageNext').textContent = '';
   $('remaining').textContent = 'End of routine';
   $('fill').style.width = '100%';
-  $('stagePause').textContent = 'Back to workouts';
+  $('stagePause').textContent = 'Choose another routine';
   $('stagePause').dataset.act = 'end';
   $('stageNextButton').hidden = true;
   $('stageAnnounce').textContent = 'Session complete';
@@ -168,29 +187,4 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => {
     console.warn('Offline setup could not finish.', error);
   });
-}
-
-if (location.hash === '#layout-review') {
-  const picker = document.createElement('select');
-  picker.className = 'review-picker';
-  picker.setAttribute('aria-label', 'Compare exercise layout');
-  for (const [value, label] of [['centered','Centered'], ['paired','Side by side'], ['header','Header timer']]) {
-    picker.add(new Option(label, value));
-  }
-  const stage = $('sessionStage');
-  stage.querySelector('.stage-head').prepend(picker);
-  const changeLayout = () => {
-    stage.dataset.layout = picker.value;
-    const clock = stage.querySelector('.stage-time');
-    if (picker.value === 'header') picker.after(clock);
-    else stage.querySelector('.exercise-metrics').append(clock);
-  };
-  picker.addEventListener('change', changeLayout);
-  r = 2;
-  home();
-  start();
-  while (plan[pos + 1] && plan[pos].phase === 'Dynamic warm-up') pos++;
-  deadline = Date.now() + plan[pos].sec * 1000;
-  renderRun();
-  changeLayout();
 }

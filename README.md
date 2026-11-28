@@ -2,7 +2,7 @@
 
 Equipment-free strength and stretching sessions for travel. Choose a routine and duration, then follow the built-in interval timer.
 
-[Open Layover](https://layover-travel-training.digitarald.chatgpt.site)
+[Open Layover](https://digitarald.github.io/layover-pocket-fitness/)
 
 ## Offline use
 
