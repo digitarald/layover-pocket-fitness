@@ -97,7 +97,7 @@ function renderRun() {
   const next = plan[pos + 1];
   const preparing = step.phase === 'Recovery' && next;
   $('sessionStage').classList.toggle('resting', Boolean(preparing));
-  $('stagePhase').textContent = step.phase;
+  $('stagePhase').textContent = paused === null ? step.phase : 'Paused · ' + step.phase;
   $('stageTitle').textContent = preparing ? 'Rest' : step.title;
   $('stageTarget').textContent = preparing ? '' : step.target;
   $('stageCue').textContent = preparing ? 'Breathe easily until the timer ends.' : step.cue;

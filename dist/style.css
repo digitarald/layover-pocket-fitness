@@ -62,3 +62,21 @@ body.in-session > :is(header, main, footer) { display: none; }
 .stage-foot > div:first-child { min-width:0; }
 .stage button:focus-visible { outline-color:currentColor; }
 @media(max-width:600px){.cards{grid-template-columns:1fr}.card{min-height:0}.ticket .actions{justify-content:space-between;flex-wrap:wrap}.stage-exit{white-space:nowrap}}
+
+/* Stable tracks keep the coaching cue clear of the timer as exercises change. */
+.stage { height:100svh; min-height:0; }
+.stage .stage-head { flex:0 0 auto; min-height:4.25rem; justify-content:space-between; flex-wrap:nowrap; }
+.session-heading { display:grid; gap:.12rem; }
+.session-heading #stageRoutine { font:normal 1.25rem var(--serif); }
+#stagePhase { font: .875rem/1.3 var(--mono); color:var(--accent); }
+.stage .stage-exit { border:0; text-decoration:underline; text-underline-offset:.24em; padding-inline:.25rem; }
+.exercise-layout { flex:1; min-height:0; overflow:auto; display:grid; justify-items:center; text-align:center;
+ grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr); row-gap:clamp(.5rem,2vh,1.25rem); padding:1rem 0; }
+.exercise-layout #stageTitle { align-self:end; margin:0; max-width:20ch; font-size:clamp(2.25rem,6vw,5rem); text-wrap:balance; }
+.exercise-metrics { align-self:center; display:grid; align-items:center; justify-items:center; gap:.35rem; }
+.exercise-layout #stageTarget { display:grid; place-items:center; margin:0; min-height:2.4em; max-width:23ch; font:600 clamp(1.6rem,4vw,3rem)/1.15 system-ui,sans-serif; text-wrap:balance; }
+.exercise-layout #clock { font-size:clamp(2.25rem,6vw,4rem); line-height:1.1; letter-spacing:-.045em; }
+.exercise-layout #stageCue { margin:0; align-self:start; max-width:43ch; }
+.stage-dock { flex:none; }
+#stageNext { min-height:2.7em; line-height:1.35; }
+@media(max-height:520px){.exercise-layout{display:block}.exercise-metrics{display:flex;justify-content:center;gap:1.5rem}.exercise-layout #stageTitle,.exercise-layout #stageCue{margin-inline:auto}.stage .stage-head{min-height:3rem}}
