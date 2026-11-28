@@ -75,15 +75,90 @@ function makePlan(){
  res.push({title:'Walk it out',target:'Easy breathing',cue:'Walk slowly around the room. Let your breathing settle.',phase:'Cooldown',sec:d===0?120:60});return res;
 }
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function start(){clearInterval(job);plan=makePlan();pos=0;paused=null;view="run";deadline=Date.now()+plan[0].sec*1000;renderRun();job=setInterval(tick,200)}
-function renderRun(){const x=plan[pos];show(x.phase.toUpperCase(),'<h2>'+x.title+'</h2><p><strong>'+x.target+'</strong></p><p>'+x.cue+'</p><div class="timer" id="clock"></div><div class="bar"><div id="fill"></div></div><p id="remaining" class="muted"></p><p class="muted">'+(plan[pos+1]?'Up next · '+plan[pos+1].title:'Final interval')+'</p><div class="runneractions"><button class="primary" data-act="pause">'+(paused===null?'Pause':'Resume')+'</button><button class="secondary" data-act="next">Next</button></div>');paint()}
-function paint(){let s=Math.max(0,Math.ceil((paused??(deadline-Date.now()))/1000));$('clock').textContent=fmt(s);$('remaining').textContent=fmt(s+plan.slice(pos+1).reduce((t,v)=>t+v.sec,0))+' left in session';$('fill').style.width=(100*(1-s/plan[pos].sec))+'%'}
-function complete(){clearInterval(job);view='done';show('SESSION COMPLETE','<h2>Nicely done.</h2><p>You’ve reached the end of '+current().name+'.</p><button class="primary" data-act="exit">Back to workouts</button>')}
+let sessionTotal = 0;
+let secondsAfter = 0;
+function start() {
+  clearInterval(job);
+  if ($('modal').open) $('modal').close();
+  plan = makePlan();
+  sessionTotal = plan.reduce((sum, step) => sum + step.sec, 0);
+  pos = 0;
+  paused = null;
+  view = 'run';
+  deadline = Date.now() + plan[0].sec * 1000;
+  document.body.classList.add('in-session');
+  const stage = $('sessionStage');
+  stage.hidden = false;
+  stage.classList.toggle('night', current() === stretchRoutine);
+  stage.classList.remove('finished');
+  $('stageRoutine').textContent = current().name;
+  $('stagePause').dataset.act = 'pause';
+  $('stageNextButton').hidden = false;
+  renderRun();
+  $('stageTitle').focus();
+  job = setInterval(tick, 200);
+}
+function renderRun() {
+  const step = plan[pos];
+  const next = plan[pos + 1];
+  const preparing = step.phase === 'Recovery' && next;
+  const move = preparing ? next : step;
+  $('stagePhase').textContent = preparing ? 'Recovery · Prepare for' : step.phase;
+  $('stageTitle').textContent = move.title;
+  $('stageTarget').textContent = move.target;
+  $('stageCue').textContent = move.cue;
+  $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? 'Recovery remaining' : 'Interval remaining';
+  $('stagePause').textContent = paused === null ? 'Pause' : 'Resume';
+  const nextName = next?.title === step.title ? next.target : next?.title;
+  $('stageNext').textContent = preparing ? 'Next · ' + next.phase : next ? 'Next · ' + nextName : 'Final interval';
+  $('stageNextButton').textContent = next ? 'Next' : 'Finish';
+  $('stageAnnounce').textContent = [$('clockLabel').textContent, $('stagePhase').textContent, move.title, move.target].join('. ');
+  secondsAfter = plan.slice(pos + 1).reduce((sum, part) => sum + part.sec, 0);
+  paint();
+}
+function paint() {
+  const seconds = Math.max(0, Math.ceil((paused ?? (deadline - Date.now())) / 1000));
+  const left = seconds + secondsAfter;
+  $('clock').textContent = fmt(seconds);
+  $('remaining').textContent = fmt(left) + ' left in session';
+  $('fill').style.width = (100 * (1 - left / sessionTotal)) + '%';
+}
+function complete() {
+  clearInterval(job);
+  view = 'done';
+  $('sessionStage').classList.add('finished');
+  $('stagePhase').textContent = 'Session complete';
+  $('stageTitle').textContent = 'Nicely done.';
+  $('stageTarget').textContent = current().name;
+  $('stageCue').textContent = '';
+  $('stageNext').textContent = '';
+  $('remaining').textContent = 'End of routine';
+  $('fill').style.width = '100%';
+  $('stagePause').textContent = 'Back to workouts';
+  $('stagePause').dataset.act = 'end';
+  $('stageNextButton').hidden = true;
+  $('stageAnnounce').textContent = 'Session complete';
+  $('stagePause').focus();
+}
 function tick(){if(paused!==null||view!=='run')return;let old=pos;while(Date.now()>=deadline){if(++pos===plan.length){complete();return}deadline+=plan[pos].sec*1000}if(old!==pos)renderRun();else paint()}
 function exitModal(){if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';show('SESSION PAUSED','<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
-function end(){clearInterval(job);view='home';$('modal').close()}
-function resume(){deadline=Date.now()+paused;paused=null;view='run';renderRun()}
+function end(){
+ const wasSession = !$('sessionStage').hidden;
+ clearInterval(job);
+ view = 'home';
+ if ($('modal').open) $('modal').close();
+ $('sessionStage').hidden = true;
+ document.body.classList.remove('in-session');
+ if (wasSession) document.querySelector('#ticket [data-act="start"]').focus();
+}
+function resume(){if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d!==undefined){d=+b.dataset.d;home();$('times').children[d].focus();return}if(b.dataset.r!==undefined){r=+b.dataset.r;home();$('cards').children[r].focus();return}const a=b.dataset.act;if(b.id==='guide')guide();if(b.id==='workouts')$('times').scrollIntoView({block:'center',behavior:'smooth'});if(a==='preview')preview();if(a==='start')start();if(a==='exit')exitModal();if(a==='resume')resume();if(a==='end')end();if(a==='pause'){if(paused===null){paused=Math.max(0,deadline-Date.now());renderRun()}else resume()}if(a==='next'){if(++pos===plan.length){complete();return}deadline=Date.now()+plan[pos].sec*1000;if(paused!==null)paused=plan[pos].sec*1000;renderRun()}});
+document.addEventListener('keydown', e => {
+ if (e.key === 'Escape' && !$('modal').open && !$('sessionStage').hidden) {
+   e.preventDefault();
+   exitModal();
+ }
+});
 $('modal').addEventListener('cancel',e=>{e.preventDefault();exitModal()});home();
 
 if ('serviceWorker' in navigator) {
