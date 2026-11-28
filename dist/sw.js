@@ -1,6 +1,6 @@
 // Bump this version when any cached asset changes.
 const prefix = 'layover:' + self.registration.scope + ':';
-const cacheName = prefix + 'v5';
+const cacheName = prefix + 'v6';
 const scope = self.registration.scope;
 const assets = ['index.html', 'style.css', 'app.js', 'station.jpg'].map(path => new URL(path, scope).href);
 const entry = assets[0];

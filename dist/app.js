@@ -160,3 +160,28 @@ if ('serviceWorker' in navigator) {
     console.warn('Offline setup could not finish.', error);
   });
 }
+
+if (location.hash === '#layout-review') {
+  const picker = document.createElement('select');
+  picker.className = 'review-picker';
+  picker.setAttribute('aria-label', 'Compare exercise layout');
+  for (const [value, label] of [['centered','Centered'], ['paired','Side by side'], ['header','Header timer']]) {
+    picker.add(new Option(label, value));
+  }
+  const stage = $('sessionStage');
+  stage.querySelector('.stage-head').prepend(picker);
+  const changeLayout = () => {
+    stage.dataset.layout = picker.value;
+    const clock = stage.querySelector('.stage-time');
+    if (picker.value === 'header') picker.after(clock);
+    else stage.querySelector('.exercise-metrics').append(clock);
+  };
+  picker.addEventListener('change', changeLayout);
+  r = 2;
+  home();
+  start();
+  while (plan[pos + 1] && plan[pos].phase === 'Dynamic warm-up') pos++;
+  deadline = Date.now() + plan[pos].sec * 1000;
+  renderRun();
+  changeLayout();
+}

@@ -1,14 +1,1 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Exercise layouts · Layover</title>
-<style>*{box-sizing:border-box}body{background:#f8f7f0;color:#262a25;margin:0;font:1rem/1.45 system-ui}main{max-width:740px;margin:auto;padding:12px}h1{font:normal 2rem Georgia;margin:.25rem 0}p{margin:.4rem 0}nav{display:flex;gap:4px;margin:.75rem 0}button{min-height:44px;background:transparent;color:inherit;border:1px solid #abae9f;border-radius:4px;padding:6px 10px;flex:1;font:inherit}button[aria-pressed=true]{background:#173c33;color:white}iframe{display:block;width:100%;height:clamp(475px,74svh,760px);border:0}button:focus-visible{outline:3px solid #226676}</style>
-<main><h1>Exercise layouts</h1><p>Switch layouts mid-set. Use Next to compare an exercise with recovery.</p><nav aria-label="Layout"></nav><iframe title="Interactive workout preview" src="../"></iframe></main>
-<script>
-const frame=document.querySelector('iframe'),nav=document.querySelector('nav');
-const styles=['',
-'.exercise-metrics{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,3rem)}.exercise-layout #stageTarget{max-width:12ch}.stage-time{border-left:1px solid var(--track);padding-left:1rem}',
-'.stage{position:relative}.stage-head{padding-right:4.5rem}.stage-time{position:absolute;top:1.25rem;right:5vw}.exercise-layout #clock{font-size:1.5rem}.exercise-layout #stageTarget{font-size:clamp(2rem,6vw,4rem)}'];
-let selected=0;
-function select(i){selected=i;const sheet=frame.contentDocument.getElementById('comparison');if(sheet)sheet.textContent=styles[i];[...nav.children].forEach((b,k)=>b.setAttribute('aria-pressed',i===k))}
-['Centered','Side by side','Header timer'].forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);nav.append(b)});
-frame.onload=()=>{const doc=frame.contentDocument,s=doc.createElement('style');s.id='comparison';doc.head.append(s);select(selected);doc.querySelector('[data-r="2"]').click();doc.querySelector('[data-act="start"]').click();while(doc.querySelector('#stagePhase').textContent==='Dynamic warm-up')doc.querySelector('#stageNextButton').click()};
-select(0);
-</script></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exercise layouts · Layover</title><script>location.replace('../#layout-review')</script><a href="../#layout-review">Open full-screen exercise layouts</a></html>
