@@ -1,3 +1,4 @@
+function icon(name) { return '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"></use></svg>'; }
 const $=id=>document.getElementById(id);
 const moves={
  push:["Tempo push-up","8–12 reps","Keep a straight line from heels to head. Lower for two counts, then press the floor away. Use your knees to reduce the load."],
@@ -43,13 +44,13 @@ function stamp(i){return '<svg class="stamp" aria-hidden="true" viewBox="0 0 72 
 const current=()=>options[r],list=()=>current().sets[d];
 function home(){
  $('times').innerHTML=durations.map((t,i)=>'<button aria-pressed="'+(d===i)+'" data-d="'+i+'">'+t+' min</button>').join('');
- $('cards').innerHTML=options.map((o,i)=>'<button class="card" data-r="'+i+'" aria-pressed="'+(r===i)+'"><div class="cardtop">'+stamp(i)+'<span class="choice">'+(r===i?'✓':'')+'</span></div><h3>'+o.name+'</h3><p>'+o.desc+'</p><span class="tag">'+o.tag+'</span></button>').join('');
+ $('cards').innerHTML=options.map((o,i)=>'<button class="card" data-r="'+i+'" aria-pressed="'+(r===i)+'"><div class="cardtop">'+stamp(i)+'<span class="choice">'+(r===i?icon('check'):'')+'</span></div><h3>'+o.name+'</h3><p>'+o.desc+'</p><span class="tag">'+o.tag+'</span></button>').join('');
  const details = current() === stretchRoutine
    ? stretches.length + ' stretches · ' + stretchRounds[d] + ' passes'
    : list().length + ' strength moves · ' + rounds[d] + ' rounds';
- $('ticket').innerHTML='<div><div class="eyebrow">YOUR SESSION</div><h2>'+current().name+'</h2><p>'+durations[d]+' minutes · '+details+' · No equipment</p></div><div class="actions"><button class="link" data-act="preview">View routine</button><button class="primary" data-act="start">▷ &nbsp; Start session</button></div>';
+ $('ticket').innerHTML='<div><div class="eyebrow">YOUR SESSION</div><h2>'+current().name+'</h2><p>'+durations[d]+' minutes · '+details+' · No equipment</p></div><div class="actions"><button class="link" data-act="preview">View routine</button><button class="primary" data-act="start">'+icon('play')+' Start session</button></div>';
 }
-function show(title,content){$('dialogContent').innerHTML='<div class="top"><div class="eyebrow">'+title+'</div><button class="close" data-act="exit" aria-label="Close">×</button></div>'+content;if(!$('modal').open)$('modal').showModal()}
+function show(title,content){$('dialogContent').innerHTML='<div class="top"><div class="eyebrow">'+title+'</div><button class="close" data-act="exit" aria-label="Close">'+icon('x')+'</button></div>'+content;if(!$('modal').open)$('modal').showModal()}
 function row(a,b){return '<div class="row"><span>'+a+'</span><small>'+b+'</small></div>'}
 function preview(){view="preview";
  if (current() === stretchRoutine) {
@@ -102,17 +103,17 @@ function renderRun() {
   const step = plan[pos];
   const next = plan[pos + 1];
   const preparing = step.phase === 'Recovery' && next;
-  const move = preparing ? next : step;
-  $('stagePhase').textContent = preparing ? 'Recovery · Prepare for' : step.phase;
-  $('stageTitle').textContent = move.title;
-  $('stageTarget').textContent = move.target;
-  $('stageCue').textContent = move.cue;
+  $('sessionStage').classList.toggle('resting', Boolean(preparing));
+  $('stagePhase').textContent = step.phase;
+  $('stageTitle').textContent = preparing ? 'Rest' : step.title;
+  $('stageTarget').textContent = preparing ? '' : step.target;
+  $('stageCue').textContent = preparing ? 'Breathe easily until the timer ends.' : step.cue;
   $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? 'Recovery remaining' : 'Interval remaining';
-  $('stagePause').textContent = paused === null ? 'Pause' : 'Resume';
+  $('stagePause').innerHTML = paused === null ? icon('pause') + ' Pause' : icon('play') + ' Resume';
   const nextName = next?.title === step.title ? next.target : next?.title;
-  $('stageNext').textContent = preparing ? 'Next · ' + next.phase : next ? 'Next · ' + nextName : 'Final interval';
+  $('stageNext').textContent = next ? 'Up next · ' + nextName : 'Final interval';
   $('stageNextButton').textContent = next ? 'Next' : 'Finish';
-  $('stageAnnounce').textContent = [$('clockLabel').textContent, $('stagePhase').textContent, move.title, move.target].join('. ');
+  $('stageAnnounce').textContent = [$('clockLabel').textContent, $('stagePhase').textContent, $('stageTitle').textContent, $('stageTarget').textContent].join('. ');
   secondsAfter = plan.slice(pos + 1).reduce((sum, part) => sum + part.sec, 0);
   paint();
 }

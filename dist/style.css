@@ -38,3 +38,12 @@ body.in-session > :is(header, main, footer) { display: none; }
   .stage-head { gap: .65rem; }
   .stage-exit { padding-inline: .6rem !important; }
 }
+
+.icon { width:1.15em; height:1.15em; display:inline-block; vertical-align:-.17em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.stage-body { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1rem; text-align:center; }
+.stage-time { text-align:center; }
+#stageCue { margin-inline:auto; }
+#stageTarget:empty { display:none; }
+.stage.resting { --ground:var(--paper); --type:var(--ink); --accent:#315c4f; --track:#b1bcb6; }
+.stage.resting #stagePause { color:var(--paper); }
+@media (max-height:550px) and (orientation:landscape) { .stage-body { padding:1rem 0; gap:.25rem; } #stageTitle { font-size:2.5rem; } #clock { font-size:3.2rem; } }
