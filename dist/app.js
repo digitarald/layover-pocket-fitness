@@ -107,6 +107,14 @@ function renderRun() {
   $('stageNext').textContent = next ? 'Up next · ' + nextName : 'Final interval';
   $('stageNextButton').textContent = next ? 'Next' : 'Finish';
   $('stageAnnounce').textContent = [$('clockLabel').textContent, $('stagePhase').textContent, $('stageTitle').textContent, $('stageTarget').textContent].join('. ');
+  // One notch per second; longer cooldowns use five-second divisions.
+  const unit = step.sec > 60 ? 5 : 1;
+  const count = step.sec / unit;
+  const marks = Array.from({length: count}, (_, i) => {
+    const x = (i + 0.5) * 300 / count;
+    return 'M' + x + ' 14V' + (i * unit % 5 === 0 ? 0 : 7);
+  });
+  $('scaleMarks').setAttribute('d', marks.join(' '));
   secondsAfter = plan.slice(pos + 1).reduce((sum, part) => sum + part.sec, 0);
   paint();
 }
@@ -114,7 +122,8 @@ function paint() {
   const seconds = Math.max(0, Math.ceil((paused ?? (deadline - Date.now())) / 1000));
   const left = seconds + secondsAfter;
   $('clock').textContent = fmt(seconds);
-  $('remaining').textContent = fmt(left) + ' left in session';
+  $('scaleClip').setAttribute('width', 300 * seconds / plan[pos].sec);
+  $('remaining').textContent = fmt(left) + ' left';
   $('fill').style.width = (100 * (1 - left / sessionTotal)) + '%';
 }
 function complete() {

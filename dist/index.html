@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f6ed"><title>Layover — Travel workouts</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="icon-plane" viewBox="0 0 24 24">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f6ed"><title>Layover — Travel workouts</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="icon-plane" viewBox="0 0 24 24">
   <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
 </symbol><symbol id="icon-check" viewBox="0 0 24 24">
   <path d="M20 6 9 17l-5-5" />
@@ -22,7 +22,12 @@
     <h1 id="stageTitle" tabindex="-1"></h1>
     <div class="exercise-metrics">
       <p id="stageTarget"></p>
-      <div class="stage-time"><span id="clockLabel" class="sr-only">Time left in interval</span><div id="clock" role="timer" aria-live="off" aria-labelledby="clockLabel"></div></div>
+      <div class="stage-time"><span id="clockLabel" class="sr-only">Time left in interval</span><div id="clock" role="timer" aria-live="off" aria-labelledby="clockLabel"></div>
+        <svg class="second-scale" preserveAspectRatio="none" viewBox="0 0 300 14" aria-hidden="true" focusable="false">
+          <defs><clipPath id="secondsLeft"><rect id="scaleClip" width="300" height="14"></rect></clipPath></defs>
+          <path id="scaleMarks"></path><use href="#scaleMarks" clip-path="url(#secondsLeft)"></use>
+        </svg>
+      </div>
     </div>
     <p id="stageCue"></p>
   </div>
