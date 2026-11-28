@@ -34,21 +34,14 @@ const options=[
 ];
 const durations=[10,15,20,30], warm=[2,2,3,5], rounds=[2,3,4,4];
 let d=1,r=0,plan=[],pos=0,deadline=0,paused=null,job=null,view="home";
-const stamps=[
- '<path d="M12 36h49m-44-1V24h40v11M21 24v-4h30v4M27 20v-4h17v4M30 16l5-5 6 5M24 27v7m6-7v7m7-7v7m7-7v7m7-7v7"/>',
- '<path d="m11 37 16-22 9 14 6-9 17 17zm11-15 5 3 3-4m7 7 5 2 3-4"/><circle cx="49" cy="14" r="3"/>',
- '<path d="M11 33h50M14 31c8-1 12-9 16-17m12 0c5 10 9 16 16 17M30 11v27m12-27v27M30 16q6 12 12 0m-22 13v4m5-11v11m11-10v10m12-9v9m5-5v5"/>'
-];
-stamps.push('<path d="M45 13a12 12 0 1 0 9 18 14 14 0 0 1-9-18zM17 34h11m-8-5h8"/>');
-function stamp(i){return '<svg class="stamp" aria-hidden="true" viewBox="0 0 72 52" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="68" height="48" rx="3" stroke-dasharray="2 1"/><rect x="6" y="6" width="60" height="40" rx="1"/>'+stamps[i]+'<path d="M19 41h34" stroke-dasharray="2 2"/></svg>'}
 const current=()=>options[r],list=()=>current().sets[d];
 function home(){
  $('times').innerHTML=durations.map((t,i)=>'<button aria-pressed="'+(d===i)+'" data-d="'+i+'">'+t+' min</button>').join('');
- $('cards').innerHTML=options.map((o,i)=>'<button class="card" data-r="'+i+'" aria-pressed="'+(r===i)+'"><div class="cardtop">'+stamp(i)+'<span class="choice">'+(r===i?icon('check'):'')+'</span></div><h3>'+o.name+'</h3><p>'+o.desc+'</p><span class="tag">'+o.tag+'</span></button>').join('');
+ $('cards').innerHTML=options.map((o,i)=>'<button class="card" data-r="'+i+'" aria-pressed="'+(r===i)+'"><span class="choice">'+(r===i?icon('check'):'')+'</span><h3>'+o.name+'</h3><p>'+o.desc+'</p></button>').join('');
  const details = current() === stretchRoutine
    ? stretches.length + ' stretches · ' + stretchRounds[d] + ' passes'
    : list().length + ' strength moves · ' + rounds[d] + ' rounds';
- $('ticket').innerHTML='<div><div class="eyebrow">YOUR SESSION</div><h2>'+current().name+'</h2><p>'+durations[d]+' minutes · '+details+' · No equipment</p></div><div class="actions"><button class="link" data-act="preview">View routine</button><button class="primary" data-act="start">'+icon('play')+' Start session</button></div>';
+ $('ticket').innerHTML='<div><h2>'+current().name+'</h2><p>'+durations[d]+' minutes · '+details+' · No equipment</p></div><div class="actions"><button class="link" data-act="preview">View routine</button><button class="primary" data-act="start">'+icon('play')+' Start session</button></div>';
 }
 function show(title,content){$('dialogContent').innerHTML='<div class="top"><div class="eyebrow">'+title+'</div><button class="close" data-act="exit" aria-label="Close">'+icon('x')+'</button></div>'+content;if(!$('modal').open)$('modal').showModal()}
 function row(a,b){return '<div class="row"><span>'+a+'</span><small>'+b+'</small></div>'}

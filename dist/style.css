@@ -47,3 +47,18 @@ body.in-session > :is(header, main, footer) { display: none; }
 .stage.resting { --ground:var(--paper); --type:var(--ink); --accent:#315c4f; --track:#b1bcb6; }
 .stage.resting #stagePause { color:var(--paper); }
 @media (max-height:550px) and (orientation:landscape) { .stage-body { padding:1rem 0; gap:.25rem; } #stageTitle { font-size:2.5rem; } #clock { font-size:3.2rem; } }
+
+/* Routine choices share one reading order on desktop and phone. */
+.cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 2rem; }
+.card, .card[aria-pressed=true] { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow:none; background:transparent; padding: 1rem 2.5rem 1rem .75rem; }
+.card[aria-pressed=true] { background:#efefe5; }
+.card .choice { position:absolute; right:.75rem; top:1.25rem; }
+.card h3 { margin:0 0 .3rem; }
+.card p { margin:0; font-size:.95rem; line-height:1.4; }
+.card:hover { background:#f2f0e7; }
+.ticket .link, .close, nav button, #times button { min-height:44px; }
+.close { min-width:44px; }
+.stage-head { flex-wrap:wrap; }
+.stage-foot > div:first-child { min-width:0; }
+.stage button:focus-visible { outline-color:currentColor; }
+@media(max-width:600px){.cards{grid-template-columns:1fr}.card{min-height:0}.ticket .actions{justify-content:space-between;flex-wrap:wrap}.stage-exit{white-space:nowrap}}
