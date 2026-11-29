@@ -12,11 +12,10 @@
     ['side-reach', 'Seated side reach']
   ];
   const main = document.querySelector('main');
+  const landing = main.innerHTML;
   const nav = document.querySelector('header nav');
-  const footer = document.querySelector('body > footer');
   nav.innerHTML = '<label class="design-menu">Design <select id="designChoice" aria-label="Compare planner designs">' +
     Object.entries(designs).map(([key, name]) => '<option value="'+key+'">'+name+'</option>').join('') + '</select></label>';
-  footer.hidden = true;
   document.body.classList.add('planner-review');
   $('designChoice').value = design;
 
@@ -44,13 +43,6 @@
 
   function summary() {
     return '<section id="ticket" class="selection-bar" aria-label="Selected session"><div><strong>'+current().name+'</strong><span>'+durations[d]+' min · '+details()+'</span></div>'+startButton()+'</section>';
-  }
-
-  function timeFirst() {
-    return '<div class="time-grid"><section class="time-face"><h1>How much time<br> do you have?</h1>' +
-      '<div class="dial"><div class="big-time">'+durations[d]+':00</div><div class="time-rule" aria-hidden="true">'+Array.from({length:30},(_,minute)=>'<i class="'+(minute<durations[d]?'chosen ':'')+((minute+1)%5===0?'major':'')+'"></i>').join('')+'</div></div>' + durationPicker() +
-      '</section><section class="time-choices"><h2>Choose a routine</h2>'+routineChoices()+
-      '<div class="routine-note"><p>'+current().desc+'</p><button class="text-button" data-act="preview">View routine</button></div></section></div>'+summary();
   }
 
   function movementFirst() {
@@ -104,7 +96,11 @@
 
   function render() {
     main.className = 'concept concept-'+design;
-    if (design==='time') main.innerHTML = timeFirst();
+    if (design==='time') {
+      main.className = 'landing';
+      main.innerHTML = landing;
+      home();
+    }
     if (design==='movement') main.innerHTML = movementFirst();
     if (design==='session') main.innerHTML = timeline();
   }
@@ -132,7 +128,7 @@
     main.querySelector('['+control+'="'+value+'"]').focus({preventScroll:true});
     if (design==='movement' && control==='data-routine') main.querySelector('.movement-open')?.scrollIntoView({block:'nearest'});
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const target = main.querySelector(design==='time' ? (control==='data-duration'?'.big-time':'.routine-note') : design==='session'?'.plot':'.movement-panel');
+      const target = main.querySelector(design==='session'?'.plot':'.movement-panel');
       target?.animate?.([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'ease-out'});
     }
   });

@@ -1,8 +1,8 @@
 // Bump this version when any cached asset changes.
 const prefix = 'layover:' + self.registration.scope + ':';
-const cacheName = prefix + 'v9';
+const cacheName = prefix + 'v10';
 const scope = self.registration.scope;
-const assets = ['index.html', 'style.css', 'app.js', 'station.jpg', 'fonts/countdown.ttf'].map(path => new URL(path, scope).href);
+const assets = ['index.html', 'style.css', 'app.js', 'planner.css', 'art/full-body.webp', 'art/upper-body.webp', 'art/legs-core.webp', 'art/stretches.webp', 'fonts/countdown.ttf'].map(path => new URL(path, scope).href);
 const entry = assets[0];
 const reviewAssets = ['index.html','planners.css','planners.js','squat.webp','push-up.webp','lunge.webp','side-reach.webp']
   .map(file => new URL('design/planners/' + file, scope).href);

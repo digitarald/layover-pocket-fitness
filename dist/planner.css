@@ -1,0 +1,55 @@
+/* The minute scale uses the stopwatch type from the guided session. */
+:root { --planner-ink:#173c33; --planner-lime:#d3e79d; --planner-rule:#c7c9bd; }
+body > header { border-color:var(--planner-rule); }
+.headin,.landing { width:min(1120px,calc(100% - 2rem)); }
+.headin { height:62px; }
+.brandmark { background:var(--planner-ink); }
+.landing { padding:clamp(1rem,3vw,2.25rem) 0 max(.5rem,env(safe-area-inset-bottom)); color:#20342c; }
+.planner-face { padding:clamp(1.2rem,3.5vw,3.2rem); color:#fff9e7; background:var(--planner-ink); }
+.planner-face h1 { max-width:11ch; margin:0; font:normal clamp(2.55rem,5.3vw,5rem)/.99 var(--serif); letter-spacing:-.045em; text-wrap:balance; }
+.planner-dial { padding:clamp(.8rem,2vw,1.65rem) 0 .65rem; }
+#durationClock { font:600 clamp(5.4rem,25vw,10.8rem)/.92 'Layover clock',var(--mono); letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+#minuteScale { display:flex; align-items:end; justify-content:space-between; height:12px; margin:12px 0 0; }
+#minuteScale i { width:2px; height:6px; background:#688075; }
+#minuteScale .major { height:12px; }
+#minuteScale .chosen { background:var(--planner-lime); }
+.planner-face #times { display:flex; gap:3px; border:0; border-radius:0; border-top:1px solid #6e8779; padding-top:.35rem; }
+.planner-face #times button { flex:1; min-height:44px; border:0; border-radius:3px; padding:.5rem .3rem; color:inherit; background:transparent; font:600 1rem Arial,sans-serif; }
+.planner-face #times button[aria-pressed=true] { background:var(--planner-lime); color:var(--planner-ink); }
+.planner-face button:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
+.planner-options { padding:1.1rem 0 .6rem; }
+.planner-options h2 { margin:0 0 .5rem; font:normal clamp(1.8rem,3vw,2.6rem)/1.05 var(--serif); letter-spacing:-.04em; }
+#cards .routine-row { display:grid; grid-template-columns:clamp(4rem,12vw,5.5rem) 1fr auto; align-items:center; gap:.85rem; width:100%; padding:.3rem .6rem; border:0; border-bottom:1px solid var(--planner-rule); background:transparent; color:inherit; text-align:left; font-size:clamp(1.05rem,2vw,1.27rem); }
+.routine-row img { width:100%; height:clamp(3rem,11vw,3.8rem); object-fit:contain; }
+#cards .routine-row[aria-pressed=true] { background:#edeee3; font-weight:700; }
+.routine-check { display:grid; place-items:center; width:1.1rem; height:1.1rem; border:1px solid #818d81; border-radius:50%; }
+.routine-row[aria-pressed=true] .routine-check { background:var(--planner-ink); border-color:var(--planner-ink); color:var(--planner-lime); }
+.routine-check .icon { width:.86rem; height:.86rem; stroke-width:2.5; }
+.planner-note { padding-top:.7rem; }
+.planner-note p { margin:0; font-size:1rem; line-height:1.45; }
+.planner-note .link { min-height:44px; border:0; text-decoration:underline; text-underline-offset:.22em; }
+.planner-start { display:flex; justify-content:space-between; align-items:center; gap:.75rem; border-top:1px solid var(--planner-rule); background:var(--paper); padding:1rem 0; }
+.planner-start strong,.planner-start span { display:block; }
+.planner-start span { margin-top:.22rem; font:.84rem/1.4 var(--mono); }
+.planner-start .primary { min-height:48px; flex:none; border-color:var(--planner-ink); background:var(--planner-ink); }
+.brief-sketch { display:block; object-fit:contain; object-position:left center; margin:.8rem 0; }
+.stage-sketch,.finish-sketch { object-fit:contain; filter:grayscale(1) brightness(0) invert(.94); }
+.stage-sketch { flex:none; width:clamp(2.8rem,9vw,3.75rem); height:auto; }
+.stage.resting .stage-sketch { filter:none; }
+.finish-sketch,.stage.finished .stage-sketch { display:none; }
+.stage.finished .finish-sketch { display:block; margin:0 0 1.25rem; }
+@media(min-width:760px) {
+  .headin { height:72px; }
+  .planner-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:clamp(2rem,6vw,6rem); align-items:center; }
+  .planner-options { padding:0; }
+  .planner-start { margin-top:1.5rem; }
+}
+@media(max-width:759px) {
+  .planner-start { position:sticky; bottom:0; z-index:1; padding:.7rem 0 max(.75rem,env(safe-area-inset-bottom)); }
+  .planner-start span { max-width:24ch; }
+  .planner-face h1 { max-width:13ch; }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .stage-sketch { max-height:32px; }
+  .stage.finished .finish-sketch { grid-column:1/-1; height:50px; margin-bottom:.4rem; }
+}

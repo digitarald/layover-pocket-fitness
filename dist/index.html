@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f6ed"><title>Layover — Travel workouts</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="icon-plane" viewBox="0 0 24 24">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f6ed"><title>Layover — Travel workouts</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="planner.css"><script defer src="app.js"></script></head><body><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="icon-plane" viewBox="0 0 24 24">
   <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
 </symbol><symbol id="icon-check" viewBox="0 0 24 24">
   <path d="M20 6 9 17l-5-5" />
@@ -10,13 +10,30 @@
 </symbol><symbol id="icon-pause" viewBox="0 0 24 24">
   <rect x="14" y="3" width="5" height="18" rx="1" />
   <rect x="5" y="3" width="5" height="18" rx="1" />
-</symbol></defs></svg><header><div class="headin"><a class="brand" href="./"><span class="brandmark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></span> Layover</a><nav><button id="workouts" class="navactive">Workouts</button><button id="guide">Field guide</button></nav></div></header><main><section class="hero"><div class="hero-copy"><h1>The travel<br><i>workout.</i></h1><p>Strength and stretching sessions in 10–30 minutes. All you need is floor space.</p></div><div class="hero-art"><div class="photo"></div></div></section><section class="picker"><div class="sectionhead"><h2>Choose a routine</h2></div><div id="times" role="group" aria-label="Session duration"></div></section><div id="cards" class="cards" role="group" aria-label="Routine choice"></div><section class="ticket" id="ticket"></section></main><footer><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg> &nbsp; Layover</span> Travel Fitness Club</footer><section id="sessionStage" class="stage" aria-label="Guided session" hidden>
+</symbol></defs></svg><header><div class="headin"><a class="brand" href="./"><span class="brandmark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></span> Layover</a><nav><button id="workouts" class="navactive">Workouts</button><button id="guide">Field guide</button></nav></div></header><main class="landing">
+  <div class="planner-grid">
+    <section class="planner-face" aria-labelledby="time-question">
+      <h1 id="time-question">How much time do you have?</h1>
+      <div class="planner-dial" aria-hidden="true"><div id="durationClock"></div><div id="minuteScale"></div></div>
+      <div id="times" role="group" aria-label="Session duration"></div>
+    </section>
+    <section class="planner-options" aria-labelledby="routine-heading">
+      <h2 id="routine-heading">Choose a routine</h2>
+      <div id="cards" role="group" aria-label="Routine choice"></div>
+      <div class="planner-note"><p id="routineDescription"></p><button class="link" data-act="preview">View routine</button></div>
+    </section>
+  </div>
+  <section class="planner-start" id="ticket" aria-label="Selected session">
+    <div><strong id="sessionName"></strong><span id="sessionDetails"></span></div>
+    <button class="primary" data-act="start"><svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg> Start session</button>
+  </section>
+</main><section id="sessionStage" class="stage" aria-label="Guided session" hidden>
   <div class="stage-head">
-    <div class="session-heading"><span id="stageRoutine"></span><span id="stagePhase"></span></div>
+    <img class="stage-sketch" id="stageSketch" alt="" width="60" height="42"><div class="session-heading"><span id="stageRoutine"></span><span id="stagePhase"></span></div>
     <button class="stage-exit" data-act="exit">End session</button>
   </div>
   <div class="exercise-layout">
-    <h1 id="stageTitle" tabindex="-1"></h1>
+    <img class="finish-sketch" id="finishSketch" alt="" width="150" height="105"><h1 id="stageTitle" tabindex="-1"></h1>
     <p id="stageTarget"></p>
     <div class="stage-time"><span id="clockLabel" class="sr-only">Time left in interval</span><div id="clock" role="timer" aria-live="off" aria-labelledby="clockLabel"></div>
       <svg class="second-scale" preserveAspectRatio="none" viewBox="0 0 300 14" aria-hidden="true" focusable="false">

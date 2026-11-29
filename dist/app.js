@@ -25,32 +25,51 @@ const stretches = [
  {name:"Knee to chest", cue:"Lie on your back with both knees bent. Draw the stretching knee gently toward your chest while the other foot rests on the floor."}
 ];
 const stretchRounds = [2, 3, 4, 6];
-const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", tag:"COOLDOWN + WIND-DOWN"};
+const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", art:"stretches"};
 const options=[
- {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",tag:"FULL BODY",sets:[["squat","push","row"],["lunge","push","row","dead"],["squat","push","row","side"],["split","push","row","hinge","dead","plank"]]},
- {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",tag:"UPPER BODY",sets:[["push","row","prone"],["push","row","pike","prone"],["pike","row","push","prone"],["push","row","pike","prone","bicycle","side"]]},
- {name:"Ground Control",desc:"Single-leg strength and a steady core.",tag:"LEGS + CORE",sets:[["split","bridge","side"],["lunge","hinge","bridge","dead"],["split","bridge","squat","side"],["lunge","hinge","bridge","calf","dead","hollow"]]},
+ {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",art:"full-body",sets:[["squat","push","row"],["lunge","push","row","dead"],["squat","push","row","side"],["split","push","row","hinge","dead","plank"]]},
+ {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",art:"upper-body",sets:[["push","row","prone"],["push","row","pike","prone"],["pike","row","push","prone"],["push","row","pike","prone","bicycle","side"]]},
+ {name:"Ground Control",desc:"Single-leg strength and a steady core.",art:"legs-core",sets:[["split","bridge","side"],["lunge","hinge","bridge","dead"],["split","bridge","squat","side"],["lunge","hinge","bridge","calf","dead","hollow"]]},
  stretchRoutine
 ];
 const durations=[10,15,20,30], warm=[2,2,3,5], rounds=[2,3,4,4];
 let d=1,r=0,plan=[],pos=0,deadline=0,paused=null,job=null,view="home";
 const current=()=>options[r],list=()=>current().sets[d];
-function home(){
- $('times').innerHTML=durations.map((t,i)=>'<button aria-pressed="'+(d===i)+'" data-d="'+i+'">'+t+' min</button>').join('');
- $('cards').innerHTML=options.map((o,i)=>'<button class="card" data-r="'+i+'" aria-pressed="'+(r===i)+'"><span class="choice">'+(r===i?icon('check'):'')+'</span><h3>'+o.name+'</h3><p>'+o.desc+'</p></button>').join('');
- const details = current() === stretchRoutine
-   ? stretches.length + ' stretches · ' + stretchRounds[d] + ' passes'
-   : list().length + ' strength moves · ' + rounds[d] + ' rounds';
- $('ticket').innerHTML='<div><h2>'+current().name+'</h2><p>'+durations[d]+' minutes · '+details+' · No equipment</p></div><div class="actions"><button class="link" data-act="preview">View routine</button><button class="primary" data-act="start">'+icon('play')+' Start session</button></div>';
+function artPath(routine) {
+  return './art/' + routine.art + '.webp';
+}
+
+function home() {
+  const minutes = durations[d];
+  const routine = current();
+  $('durationClock').textContent = minutes + ':00';
+  $('minuteScale').innerHTML = Array.from({length:30}, (_, i) =>
+    '<i class="' + (i < minutes ? 'chosen ' : '') + ((i+1)%5 === 0 ? 'major' : '') + '"></i>'
+  ).join('');
+  $('times').innerHTML = durations.map((value, i) =>
+    '<button aria-pressed="' + (i === d) + '" data-d="' + i + '">' + value + ' min</button>'
+  ).join('');
+  $('cards').innerHTML = options.map((option, i) =>
+    '<button class="routine-row" data-r="' + i + '" aria-pressed="' + (i === r) + '">' +
+    '<img src="' + artPath(option) + '" alt="" width="80" height="56"><span>' + option.name + '</span>' +
+    '<span class="routine-check" aria-hidden="true">' + (i === r ? icon('check') : '') + '</span></button>'
+  ).join('');
+  $('routineDescription').textContent = routine.desc;
+  $('sessionName').textContent = routine.name;
+  const structure = routine === stretchRoutine ? stretches.length + ' stretches · ' + stretchRounds[d] + ' passes'
+    : list().length + ' moves · ' + rounds[d] + ' rounds';
+  $('sessionDetails').textContent = minutes + ' min · ' + structure;
 }
 function show(title,content){$('dialogContent').innerHTML='<div class="top"><div class="eyebrow">'+title+'</div><button class="close" data-act="exit" aria-label="Close">'+icon('x')+'</button></div>'+content;if(!$('modal').open)$('modal').showModal()}
 function row(a,b){return '<div class="row"><span>'+a+'</span><small>'+b+'</small></div>'}
 function preview(){view="preview";
+ const sketch = '<img class="brief-sketch" src="' + artPath(current()) + '" alt="" width="104" height="73">';
+
  if (current() === stretchRoutine) {
-   show('SESSION BRIEF', '<h2>Stretches</h2><p>' + durations[d] + ' minutes · ' + stretchRounds[d] + ' passes</p><p>Move slowly into a comfortable stretch and breathe easily. Each 30-second interval includes time to change sides or get into position.</p>' + stretches.map(move => row(move.name, '30 sec each side')).join('') + '<button class="primary" data-act="start">Start session</button>');
+   show('SESSION BRIEF', sketch + '<h2>Stretches</h2><p>' + durations[d] + ' minutes · ' + stretchRounds[d] + ' passes</p><p>Move slowly into a comfortable stretch and breathe easily. Each 30-second interval includes time to change sides or get into position.</p>' + stretches.map(move => row(move.name, '30 sec each side')).join('') + '<button class="primary" data-act="start">Start session</button>');
    return;
  }
- show('SESSION BRIEF','<h2>'+current().name+'</h2><p>'+durations[d]+' minutes · Bodyweight</p>'+row('Dynamic warm-up',warm[d]+' min')+'<h3>'+rounds[d]+' rounds</h3><p class="muted">40 seconds per move, then 20 seconds to recover. Finish your reps early and use the remaining time to rest.</p>'+list().map(k=>row(moves[k][0],moves[k][1])).join('')+row('Easy cooldown',(d===0?2:1)+' min')+'<button class="primary" data-act="start">Start session</button>')}
+ show('SESSION BRIEF',sketch + '<h2>'+current().name+'</h2><p>'+durations[d]+' minutes · Bodyweight</p>'+row('Dynamic warm-up',warm[d]+' min')+'<h3>'+rounds[d]+' rounds</h3><p class="muted">40 seconds per move, then 20 seconds to recover. Finish your reps early and use the remaining time to rest.</p>'+list().map(k=>row(moves[k][0],moves[k][1])).join('')+row('Easy cooldown',(d===0?2:1)+' min')+'<button class="primary" data-act="start">Start session</button>')}
 function guide(){view="guide";show('FIELD GUIDE','<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p></div>')}
 function makePlan(){
  if (current() === stretchRoutine) {
@@ -99,6 +118,8 @@ function start() {
   stage.hidden = false;
   stage.classList.toggle('night', current() === stretchRoutine);
   stage.classList.remove('finished');
+  $('stageSketch').src = artPath(current());
+  $('finishSketch').src = artPath(current());
   $('stageRoutine').textContent = current().name;
   $('stagePause').dataset.act = 'pause';
   $('stageNextButton').hidden = false;
