@@ -332,16 +332,20 @@ document.addEventListener('change', event => {
 function deviceSettings() {
   return '<h3>On this device</h3><label class="zoom-setting"><input type="checkbox" id="allowTouchZoom"' +
     (touchZoom ? ' checked' : '') + '> Allow touch zoom</label>' +
+    '<p>Five soft bowl taps count down to a change. Two notes mark a side switch. One lower note marks a new interval. Use the speaker in the workout header to mute.</p>' +
     '<p>Use your browser’s install or Add to Home Screen action to open Layover as an app.</p>' +
     '<p id="offlineStatus" role="status">' + (navigator.serviceWorker?.controller ?
       'Ready for offline workouts.' : 'Open online once to prepare offline workouts.') + '</p>';
 }
 function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Each strength routine alternates standing and floor warm-ups when you start another session. Open the warm-up in View routine to see today’s sequence.</p><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p>' + deviceSettings() + '</div>')}
+const halfwayMoves = new Set(['row','side','reachThrough','bridge','hinge','split','calf','curl','tricepsPress','sideLift']);
 function makePlan() {
   const steps = [];
   function add(key, phase, sec, side) {
     const [title, target, cue] = chosen(key);
-    steps.push({key, title, target:side || target, cue, phase, sec});
+    const splitSide = halfwayMoves.has(key) && target.endsWith(' side');
+    const namedSide = /^(Left|Right) /.test(side || '') ? side : null;
+    steps.push({key, title, target:side || target, cue, phase, sec, namedSide, splitSide});
   }
   if (current() === stretchRoutine) {
     for (let pass = 1; pass <= stretchPasses; pass++) {
@@ -384,6 +388,29 @@ function showTarget(target) {
   detail.textContent = parts[2];
   element.replaceChildren(parts[1], detail);
 }
+function sideAt(step, seconds) {
+  if (step.splitSide) return seconds > step.sec / 2 ? 'Left side' : 'Right side';
+  return step.namedSide;
+}
+function showSide(step, label) {
+  const target = $('stageTarget');
+  const left = label.startsWith('Left');
+  const arrow = icon(left ? 'arrow-left' : 'arrow-right');
+  target.innerHTML = '<span class="active-side">' + (left ? arrow : '') + label + (left ? '' : arrow) + '</span>';
+  if (step.splitSide) {
+    const reps = document.createElement('span');
+    reps.className = 'side-reps';
+    reps.textContent = step.target.replace(/ (each|per) side$/, '');
+    if (!reps.textContent.includes('sec')) reps.textContent += ' reps';
+    target.append(reps);
+  }
+}
+function refreshSoundButton() {
+  const button = $('soundToggle');
+  button.innerHTML = icon(bowls.enabled ? 'volume' : 'volume-off');
+  button.setAttribute('aria-pressed', String(bowls.enabled));
+  button.title = bowls.enabled ? 'Mute bowl sounds' : 'Enable bowl sounds';
+}
 let screenLock = null;
 let requestingLock = false;
 function needsScreenLock() {
@@ -407,11 +434,13 @@ async function syncScreenLock() {
   finally { requestingLock = false; }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') tick();
+  if (document.visibilityState === 'visible') { lastPaintedSecond = null; tick(false); }
   syncScreenLock();
 });
 
 function start() {
+  bowls.unlock();
+  refreshSoundButton();
   clearInterval(job);
   if ($('modal').open) $('modal').close();
   plan = makePlan();
@@ -479,7 +508,20 @@ function renderRun() {
 function paint() {
   const seconds = Math.max(0, Math.ceil((paused ?? (deadline - Date.now())) / 1000));
   if (seconds === lastPaintedSecond) return;
+  const step = plan[pos];
+  const previous = lastPaintedSecond;
   lastPaintedSecond = seconds;
+  const side = sideAt(step, seconds);
+  const changedSide = side && previous !== null && side !== sideAt(step, previous);
+  if (side && (previous === null || changedSide)) {
+    showSide(step, side);
+    $('stageAnnounce').textContent = [paused === null ? step.phase : 'Paused', step.title, side, step.splitSide ? step.target : ''].filter(Boolean).join('. ');
+  }
+  if (paused === null && previous === seconds + 1) {
+    const untilSwitch = step.splitSide && seconds > step.sec / 2 ? seconds - step.sec / 2 : seconds;
+    if (changedSide) bowls.play('side');
+    else if (untilSwitch > 0 && untilSwitch <= 5) bowls.play('count');
+  }
   const left = seconds + secondsAfter;
   $('clock').textContent = fmt(seconds);
   $('scaleClip').setAttribute('width', 300 * seconds / plan[pos].sec);
@@ -506,7 +548,29 @@ function complete() {
   $('stageAnnounce').textContent = 'Session complete';
   $('stagePause').focus();
 }
-function tick(){if(paused!==null||view!=='run')return;let old=pos;while(Date.now()>=deadline){if(++pos===plan.length){complete();return}deadline+=plan[pos].sec*1000}if(old!==pos)renderRun();else paint()}
+function tick(allowSound = true) {
+  if (paused !== null || view !== 'run') return;
+  const now = Date.now();
+  const old = pos;
+  const onTime = allowSound && now - deadline < 800;
+  while (now >= deadline) {
+    if (++pos === plan.length) {
+      if (onTime && pos === old + 1) bowls.play('change');
+      complete();
+      return;
+    }
+    deadline += plan[pos].sec * 1000;
+  }
+  if (old === pos) {
+    paint();
+    return;
+  }
+  if (onTime && pos === old + 1) {
+    const from = plan[old], to = plan[pos];
+    bowls.play(from.key === to.key && from.namedSide && to.namedSide && from.namedSide !== to.namedSide ? 'side' : 'change');
+  }
+  renderRun();
+}
 function exitModal(){if(editing){closeEditor();return}if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';syncScreenLock();show('<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
 function end(){
  const wasSession = !$('sessionStage').hidden;
@@ -526,8 +590,9 @@ function end(){
  document.body.classList.remove('in-session');
  if (wasSession) document.querySelector('#ticket [data-act="start"]').focus();
 }
-function resume(){if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
+function resume(){bowls.unlock();if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if (b.id === 'soundToggle') { bowls.toggle(); refreshSoundButton(); return; }
  if (b.dataset.move) { editMove(b.dataset.move, b); return; }
  if (b.dataset.variation !== undefined && editing) { closeEditor(Number(b.dataset.variation)); return; }
  if (b.dataset.act === 'modify') { editMove(plan[b.id === 'modifyNext' ? pos + 1 : pos].key); return; }

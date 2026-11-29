@@ -137,3 +137,17 @@ body > header { padding-top:env(safe-area-inset-top); }
 @media (display-mode:standalone) {
   html { overscroll-behavior-y:contain; }
 }
+
+#stageTitle { max-width:20ch; font-size:clamp(2.8rem,13.6vw,6.8rem); line-height:1.01; overflow-wrap:break-word; }
+#clock { font-size:clamp(4.2rem,min(23vw,13dvh),8rem); }
+.active-side { display:inline-flex; align-items:center; justify-content:center; gap:.23em; font-size:clamp(1.8rem,8vw,3.3rem); line-height:1.1; }
+.active-side .icon { width:1em; height:1em; flex:none; stroke-width:2.5; }
+.side-reps { display:block; font-size:.82em; }
+.stage #soundToggle { display:grid; place-items:center; margin-left:auto; padding:.4rem; min-width:44px; border:0; }
+.stage .stage-exit { margin-left:0; }
+.stage.finished #soundToggle { display:none; }
+@media (orientation:landscape) and (max-height:520px) {
+  #stageTitle { font-size:clamp(2.05rem,5.3vw,3.9rem); }
+  #clock { font-size:clamp(3.7rem,18dvh,6rem); }
+  .active-side { font-size:clamp(1.5rem,5.8dvh,2rem); }
+}

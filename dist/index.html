@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Layover">
-<meta name="theme-color" content="#fbf7ee"><title>Layover — Travel workouts</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="planner.css"><script defer src="app.js"></script></head><body><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="icon-plane" viewBox="0 0 24 24">
+<meta name="theme-color" content="#fbf7ee"><title>Layover — Travel workouts</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="planner.css"><script defer src="bowls.js"></script><script defer src="app.js"></script></head><body><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="icon-plane" viewBox="0 0 24 24">
   <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
 </symbol><symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="icon-check" viewBox="0 0 24 24">
   <path d="M20 6 9 17l-5-5" />
@@ -16,7 +16,7 @@
 </symbol><symbol id="icon-pause" viewBox="0 0 24 24">
   <rect x="14" y="3" width="5" height="18" rx="1" />
   <rect x="5" y="3" width="5" height="18" rx="1" />
-</symbol></defs></svg><header><div class="headin"><a class="brand" href="./"><span class="brandmark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></span> Layover</a><nav><button id="workouts" class="navactive">Workouts</button><button id="guide">Field guide</button></nav></div></header><main class="landing">
+</symbol><symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol><symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol><symbol id="icon-volume" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol><symbol id="icon-volume-off" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4zM16 9l6 6m0-6-6 6"/></symbol></defs></svg><header><div class="headin"><a class="brand" href="./"><span class="brandmark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></span> Layover</a><nav><button id="workouts" class="navactive">Workouts</button><button id="guide">Field guide</button></nav></div></header><main class="landing">
   <div class="planner-grid">
     <section class="planner-face" aria-labelledby="time-question">
       <h1 id="time-question">How much time do you have?</h1>
@@ -36,6 +36,7 @@
 </main><section id="sessionStage" class="stage" aria-label="Guided session" hidden>
   <div class="stage-head">
     <img class="stage-sketch" id="stageSketch" alt="" width="60" height="42"><div class="session-heading"><span id="stageRoutine"></span><span id="stagePhase"></span></div>
+    <button id="soundToggle" aria-label="Bowl sounds" aria-pressed="true"></button>
     <button class="stage-exit" data-act="exit">End session</button>
   </div>
   <div class="exercise-layout">
