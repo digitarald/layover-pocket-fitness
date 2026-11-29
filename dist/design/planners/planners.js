@@ -30,7 +30,7 @@
   }
 
   function moveNames() {
-    return current() === stretchRoutine ? stretches.map(move=>move.name) : list().map(key=>moves[key][0]);
+    return current() === stretchRoutine ? stretches.map(key=>chosen(key)[0]) : list().map(key=>chosen(key)[0]);
   }
 
   function details() {
@@ -60,7 +60,7 @@
 
   function timelineData() {
     const stretching = current() === stretchRoutine;
-    const labels = stretching ? stretches.map(move=>move.name) : ['Warm-up','Work','Recovery','Cooldown'];
+    const labels = stretching ? stretches.map(key=>chosen(key)[0]) : ['Warm-up','Work','Recovery','Cooldown'];
     const totals = Array(labels.length).fill(0);
     const spans = [];
     const intervals = makePlan();
@@ -122,7 +122,7 @@
     }
     if ((control==='data-duration' && d===value) || (control==='data-routine' && r===value && design!=='movement')) return;
     if (control==='data-duration') d=value;
-    else r=value;
+    else { if (r !== value) choices.clear(); r=value; }
     highlighted=null;
     render();
     main.querySelector('['+control+'="'+value+'"]').focus({preventScroll:true});
