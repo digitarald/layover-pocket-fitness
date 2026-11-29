@@ -1,0 +1,12 @@
+name: Workout checks
+on: [pull_request, workflow_call]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install --prefix "$RUNNER_TEMP/workout-tests" --no-save playwright@1.56.1
+      - run: "$RUNNER_TEMP/workout-tests/node_modules/.bin/playwright install --with-deps chromium"
+      - run: NODE_PATH="$RUNNER_TEMP/workout-tests/node_modules" node tests/workout.cjs

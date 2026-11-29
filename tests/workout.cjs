@@ -1,0 +1,75 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { createServer } = require('node:http');
+const { chromium } = require('playwright');
+
+async function verify(page) {
+  for (const routine of [0, 1, 2, 3]) {
+    for (const duration of [0, 1, 2, 3]) {
+      for (const floor of [false, true]) {
+        for (const easier of [false, true]) {
+          const steps = await page.evaluate(({routine, duration, floor, easier}) => {
+            r = routine;
+            d = duration;
+            floorFlow[r] = floor;
+            choices.clear();
+            savedPress = null;
+            if (easier) {
+              for (const key of Object.keys(moves)) choices.set(key, variations(key).length - 1);
+              savedPress = pressVariants.at(-1)[0];
+            }
+            return makePlan().map(step => ({
+              ...step, artwork: !step.key || exerciseSketches.has(step.title)
+            }));
+          }, {routine, duration, floor, easier});
+          assert.equal(steps.reduce((sum, step) => sum + step.sec, 0), [600,900,1200,1800][duration]);
+          for (const [i, step] of steps.entries()) {
+            assert.ok(step.artwork && step.sec > 0, step.title);
+            if (step.namedSide?.startsWith('Left')) {
+              assert.equal(steps[i+1].key, step.key);
+              assert.equal(steps[i+1].namedSide, step.namedSide.replace('Left','Right'));
+              assert.equal(steps[i+1].sec, step.sec);
+            }
+          }
+          if (routine === 3 && duration === 1) {
+            assert.deepEqual([...new Set(steps.map(step => step.key))],
+              ['calfStretch','shoulderStretch','chestStretch','sideReach','hipFlexor','hamstringStretch','figureFour','butterfly']);
+            assert.equal(steps.filter(step => step.key === 'hamstringStretch').length, 4);
+          }
+          if (routine < 3) {
+            const cooldown = steps.filter(step => step.phase === 'Cooldown');
+            const [first, second] = [['sideReach','rockBack'],['armSweep','chestStretch'],['ankleRock','standingHip']][routine];
+            assert.deepEqual([...new Set(cooldown.map(step => step.key))], duration ? ['walk', first, second] : ['walk', first]);
+            assert.equal(cooldown.reduce((sum, step) => sum + step.sec, 0), [60,90,90,150][duration]);
+          }
+        }
+      }
+    }
+  }
+}
+
+async function main() {
+  const server = createServer((req, res) => {
+    const path = new URL(req.url, 'http://localhost').pathname;
+    const name = path === '/' ? '/index.html' : path;
+    try {
+      const mime = {html:'text/html', js:'application/javascript', css:'text/css', webp:'image/webp'};
+      res.setHeader('Content-Type', mime[name.split('.').at(-1)] || 'application/octet-stream');
+      res.end(readFileSync('dist' + name));
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const browser = await chromium.launch({executablePath: process.env.WORKOUT_CHROMIUM || undefined});
+    try {
+      const page = await browser.newPage({viewport:{width:390,height:844}});
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto('http://127.0.0.1:' + server.address().port);
+      await verify(page);
+      assert.deepEqual(errors, []);
+      console.log('Workout checks passed');
+    } finally { await browser.close(); }
+  } finally { server.close(); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
