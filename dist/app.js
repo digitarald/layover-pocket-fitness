@@ -8,16 +8,19 @@ try { savedPress = localStorage.getItem('layover:fullBodyPress'); } catch {}
 // Older installs stored the display name. Resolve the four shipped values once.
 const legacyPress = {'Tempo push-up':'push', 'Inchworm + push-up':'inchworm', 'Kneeling tempo push-up':'push-easy', 'Inchworm without push-up':'inchworm-easy'};
 savedPress = legacyPress[savedPress] || savedPress;
-function selectedIndex(key) {
-  if (key === 'push' && r === 0) {
-    const index = pressVariants.indexOf(savedPress);
-    if (index >= 0) return index;
-    return floorFlow[r] ? 0 : 1;
-  }
-  return choices.get(key) || 0;
+function selection() {
+  return {routine:current(), duration:d, floor:floorFlow[r], choices:new Map(choices), press:savedPress};
 }
-function variations(key) {
-  if (key === 'push' && r === 0) return pressVariants;
+function selectedIndex(key, input = selection()) {
+  if (key === 'push' && input.routine === options[0]) {
+    const index = pressVariants.indexOf(input.press);
+    if (index >= 0) return index;
+    return input.floor ? 0 : 1;
+  }
+  return input.choices.get(key) || 0;
+}
+function variations(key, routine = current()) {
+  if (key === 'push' && routine === options[0]) return pressVariants;
   switch (key) {
     case 'swimmer': return ['swimmer', 'prone', 'prone-easy'];
     case 'plankLift': return ['plankLift', 'plank', 'plank-easy'];
@@ -31,8 +34,8 @@ function chosen(key) {
 }
 const stretchPasses = 2;
 const standingStretches = new Set(['sideReach','calfStretch','shoulderStretch','chestStretch','quadStretch','innerThigh','tricepsStretch','forearmStretch']);
-function stretchBlocks() {
-  return [list().filter(key => standingStretches.has(key)), list().filter(key => !standingStretches.has(key))];
+function stretchBlocks(keys) {
+  return [keys.filter(key => standingStretches.has(key)), keys.filter(key => !standingStretches.has(key))];
 }
 const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", art:"stretches", sets:[
    ["calfStretch", "shoulderStretch", "sideReach", "hipFlexor", "figureFour"],
@@ -78,13 +81,13 @@ const floorFlow = options.map(routine => {
 function list() {
   return current().sets[d];
 }
-function warmup() {
-  const slots = warmSeconds[d] / 30;
-  const upper = current().art === 'upper-body';
+function warmup({routine, duration, floor}) {
+  const slots = warmSeconds[duration] / 30;
+  const upper = routine.art === 'upper-body';
   const entries = [];
   function add(key, side) { entries.push({key, side}); }
-  if (floorFlow[r]) {
-    const rotation = d >= 2 ? 'rotateRock' : 'lungeRotate';
+  if (floor) {
+    const rotation = duration >= 2 ? 'rotateRock' : 'lungeRotate';
     // Reserve two full intervals for an unhurried left and right rotation.
     const lead = ['march', 'squatReach', 'armSweep', 'lateralHug', 'sweep'];
     const walk = upper ? 'walkTap' : 'warmWalk';
@@ -145,8 +148,8 @@ function show(content) {
   $('dialogContent').querySelector('h2').id = 'dialogHeading';
   if (!$('modal').open) $('modal').showModal();
 }
-function moveRow(key, duration) {
-  const {title, target} = chosen(key);
+function moveRow({key, id, title}, duration) {
+  const {target} = exercises[id];
   return '<button class="row move-row" data-move="' + key + '"><span>' + title +
     '</span><small>' + (duration || target) + '</small>' + icon('chevron') + '</button>';
 }
@@ -206,18 +209,24 @@ function preview() {
   const heading = '<div class="brief-heading"><div><h2>' + routine.name + '</h2><p>' +
     durations[d] + ' minutes · ' + details + '</p></div><img class="brief-sketch" src="' +
     artPath(routine) + '" alt="" width="120" height="84"></div>';
+  const steps = makePlan();
+  const timedRow = step => moveRow(step, (step.namedSide ? step.namedSide + ' · ' : '') + fmt(step.sec));
   const startButton = '<button class="primary brief-start" data-act="start">' + icon('play') + ' Start session</button>';
   if (stretching) {
+    const unique = new Map(steps.map(step => [step.key, step]));
+    const groups = [true, false].map(standing =>
+      [...unique.values()].filter(step => standingStretches.has(step.key) === standing));
     show(heading + '<p>Move gently and breathe easily. Complete each group twice. Tap Set up on any hold for unhurried positioning, then resume for the full interval.</p>' +
-      stretchBlocks().map((block, i) => '<h3>' + (i ? 'Floor' : 'Standing') + ' · 2 passes</h3>' + block.map(key => moveRow(key)).join('')).join('') + startButton);
+      groups.map((block, i) => '<h3>' + (i ? 'Floor' : 'Standing') + ' · 2 passes</h3>' + block.map(step => moveRow(step)).join('')).join('') + startButton);
     return;
   }
-  const warmRows = warmup().map(({key, side}) => moveRow(key, side ? side + ' · 0:30' : '0:30')).join('');
-  show(heading + '<details class="warm-brief"><summary>' + (floorFlow[r] ? 'Floor warm-up' : 'Standing warm-up') + ' <small>' + fmt(warmSeconds[d]) + '</small></summary>' + warmRows + '</details>' + '<h3>' + rounds + ' rounds</h3>' +
+  const warm = steps.filter(step => step.phase === 'Dynamic warm-up');
+  const firstRound = steps.filter(step => step.phase === 'Round 1 of ' + rounds);
+  const cool = steps.filter(step => step.phase === 'Cooldown');
+  show(heading + '<details class="warm-brief"><summary>' + (floorFlow[r] ? 'Floor warm-up' : 'Standing warm-up') + ' <small>' + fmt(warm.reduce((sum, step) => sum + step.sec, 0)) + '</small></summary>' + warm.map(timedRow).join('') + '</details>' + '<h3>' + rounds + ' rounds</h3>' +
     '<p class="muted">Work for up to 40 seconds per move. Take 10 seconds to set up for the second move. Use the 30-second break to recover and set up the next pair. Pause for more time whenever you need it.</p>' +
-    list().map((key, index) => (index % 2 === 0 ? '<h4 class="pair-heading">Pair ' + (index / 2 + 1) + '</h4>' : '') + moveRow(key)).join('') +
-    '<h3>Cooldown</h3>' + cooldown().map(({key, side, sec}) =>
-      moveRow(key, (side ? side + ' · ' : '') + fmt(sec))).join('') + startButton);
+    firstRound.map((step, index) => (index % 2 === 0 ? '<h4 class="pair-heading">Pair ' + (index / 2 + 1) + '</h4>' : '') + moveRow(step)).join('') +
+    '<h3>Cooldown</h3>' + cool.map(timedRow).join('') + startButton);
 }
 const zoomPreference = 'layover:touchZoom';
 let touchZoom = false;
@@ -244,11 +253,11 @@ function deviceSettings() {
       'Ready for offline workouts.' : 'Open online once to prepare offline workouts.') + '</p>';
 }
 function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Each strength routine alternates standing and floor warm-ups when you start another session. Open the warm-up in View routine to see today’s sequence.</p><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p>' + deviceSettings() + '</div>')}
-function cooldown() {
+function cooldown({routine, duration}) {
   const [first, second] = [
     ['sideReach', 'rockBack'], ['armSweep', 'chestStretch'], ['ankleRock', 'standingHip']
-  ][r];
-  const budget = cooldownSeconds[d];
+  ][options.indexOf(routine)];
+  const budget = cooldownSeconds[duration];
   const entries = [{key:'walk', sec:30}];
   const movementSeconds = budget === 150 ? 60 : 30;
   for (const key of budget === 60 ? [first] : [first, second]) {
@@ -257,17 +266,18 @@ function cooldown() {
   }
   return entries;
 }
-function makePlan() {
+function makePlan(input = selection()) {
+  const circuit = input.routine.sets[input.duration];
   const steps = [];
   function add(key, phase, sec, side) {
-    const id = variations(key)[selectedIndex(key)];
+    const id = variations(key, input.routine)[selectedIndex(key, input)];
     const {title, target, cue, switchHalfway} = exercises[id];
     const splitSide = Boolean(switchHalfway);
     const namedSide = /^(Left|Right) /.test(side || '') ? side : null;
     steps.push({key, id, title, target:side || target, cue, phase, sec, namedSide, splitSide});
   }
-  if (current() === stretchRoutine) {
-    for (const block of stretchBlocks()) {
+  if (input.routine === stretchRoutine) {
+    for (const block of stretchBlocks(circuit)) {
       for (let pass = 1; pass <= stretchPasses; pass++) {
         for (const key of block) {
           if (key === 'kneeSway') {
@@ -281,8 +291,7 @@ function makePlan() {
     }
     return steps;
   }
-  for (const {key, side} of warmup()) add(key, 'Dynamic warm-up', 30, side);
-  const circuit = list();
+  for (const {key, side} of warmup(input)) add(key, 'Dynamic warm-up', 30, side);
   for (let round = 1; round <= rounds; round++) {
     for (const [index, key] of circuit.entries()) {
       add(key, 'Round ' + round + ' of ' + rounds, 40);
@@ -293,7 +302,7 @@ function makePlan() {
         : {title:'Get ready', phase:'Transition', sec:10, cue:'Get into position for the next move.'});
     }
   }
-  for (const {key, sec, side} of cooldown()) add(key, 'Cooldown', sec, side);
+  for (const {key, sec, side} of cooldown(input)) add(key, 'Cooldown', sec, side);
   return steps;
 }
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
