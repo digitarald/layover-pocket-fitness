@@ -448,6 +448,42 @@ function refreshSoundButton() {
   button.setAttribute('aria-pressed', String(bowls.enabled));
   button.title = bowls.enabled ? 'Mute bowl sounds' : 'Enable bowl sounds';
 }
+let guideMode = 'sketch';
+try {
+  if (localStorage.getItem('layover:guide') === 'description') guideMode = 'description';
+} catch { /* Keep the selection for this visit. */ }
+const failedAtlases = new Set();
+function renderGuide(step) {
+  const tile = exerciseSketches.get(step.title);
+  const art = $('sketchAtlas');
+  const frame = $('moveSketch');
+  const hasSketch = Boolean(tile && !failedAtlases.has(tile.atlas));
+  const showSketch = hasSketch && guideMode === 'sketch';
+  $('guideModes').hidden = !hasSketch;
+  $('guideSketch').setAttribute('aria-pressed', String(showSketch));
+  $('guideDescription').setAttribute('aria-pressed', String(!showSketch));
+  $('sessionStage').classList.toggle('has-sketch', hasSketch);
+  $('stageCue').hidden = showSketch;
+  frame.hidden = !showSketch;
+  if (!hasSketch) return;
+  const [left, top, width, height] = tile.crop;
+  frame.style.setProperty('--art-ratio', width / height);
+  frame.style.setProperty('--tile-x', (-100 * left / width) + '%');
+  frame.style.setProperty('--tile-y', (-100 * top / height) + '%');
+  const [sheetWidth, sheetHeight] = exerciseSketchSize;
+  art.style.width = (100 * sheetWidth / width) + '%';
+  art.style.height = (100 * sheetHeight / height) + '%';
+  art.alt = step.cue;
+  if (art.getAttribute('src') !== tile.atlas) {
+    art.classList.add('loading-sketch');
+    art.src = tile.atlas;
+  }
+}
+$('sketchAtlas').addEventListener('load', event => event.currentTarget.classList.remove('loading-sketch'));
+$('sketchAtlas').addEventListener('error', () => {
+  failedAtlases.add($('sketchAtlas').getAttribute('src'));
+  if (view === 'run') renderGuide(plan[pos]);
+});
 let screenLock = null;
 let requestingLock = false;
 function needsScreenLock() {
@@ -514,6 +550,7 @@ function renderRun() {
   $('stageTitle').textContent = step.title;
   showTarget(preparing ? '' : step.target);
   $('cueText').textContent = step.cue;
+  renderGuide(step);
   $('effortCue').hidden = !step.phase.startsWith('Round ');
   $('stretchSetup').hidden = current() !== stretchRoutine || paused !== null;
   $('modifyCurrent').hidden = Boolean(preparing);
@@ -576,6 +613,7 @@ function complete() {
   $('stageTitle').textContent = 'Nicely done.';
   $('stageTarget').textContent = current().name;
   $('cueText').textContent = '';
+  renderGuide({});
   $('stretchSetup').hidden = true;
   $('effortCue').hidden = true;
   $('modifyCurrent').hidden = true;
@@ -633,6 +671,12 @@ function end(){
 }
 function resume(){bowls.unlock();if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if (b.id === 'guideSketch' || b.id === 'guideDescription') {
+   guideMode = b.id === 'guideSketch' ? 'sketch' : 'description';
+   try { localStorage.setItem('layover:guide', guideMode); } catch {}
+   renderGuide(plan[pos]);
+   return;
+ }
  if (b.id === 'stretchSetup') {
    paused = plan[pos].sec * 1000;
    renderRun();
