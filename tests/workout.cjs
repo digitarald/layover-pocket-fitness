@@ -18,7 +18,18 @@ async function verify(page) {
               for (const key of Object.keys(exercises).filter(key => !key.endsWith('-easy'))) choices.set(key, variations(key).length - 1);
               savedPress = pressVariants.at(-1);
             }
-            return makePlan().map(step => ({
+            const steps = makePlan();
+            preview();
+            const rows = [...document.querySelectorAll('#dialogContent [data-move]')];
+            const expected = routine === 3
+              ? [...new Map(steps.map(step => [step.key, step])).values()]
+              : steps.filter(step => ['Dynamic warm-up','Round 1 of 2','Cooldown'].includes(step.phase));
+            if (rows.length !== expected.length || rows.some((row, index) =>
+              row.dataset.move !== expected[index].key || row.firstElementChild.textContent !== expected[index].title)) {
+              throw new Error('Preview differs from scheduled exercises');
+            }
+            document.getElementById('modal').close();
+            return steps.map(step => ({
               ...step, artwork: !step.key || exerciseSketches.has(step.id)
             }));
           }, {routine, duration, floor, easier});
@@ -70,6 +81,13 @@ async function main() {
       await page.evaluate(() => localStorage.setItem('layover:fullBodyPress', 'Kneeling tempo push-up'));
       await page.reload();
       assert.equal(await page.evaluate(() => chosen('push').title), 'Kneeling tempo push-up');
+      const frozen = await page.evaluate(() => {
+        const input = selection();
+        const original = JSON.stringify(makePlan(input));
+        r = 3; d = 3; choices.set('bridge', 1); floorFlow[0] = !floorFlow[0];
+        return original === JSON.stringify(makePlan(input));
+      });
+      assert.ok(frozen, 'A plan snapshot must survive changes to the active selection');
       const identity = await page.evaluate(() => {
         r = 2; d = 0;
         exercises.hinge.title = 'Renamed exercise';
