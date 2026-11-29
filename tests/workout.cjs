@@ -108,13 +108,19 @@ async function verifySession(page) {
 }
 
 async function main() {
+  let workerRevision = 1;
   const server = createServer((req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
     const name = path === '/' ? '/index.html' : path;
     try {
       const mime = {html:'text/html', js:'application/javascript', css:'text/css', webp:'image/webp'};
       res.setHeader('Content-Type', mime[name.split('.').at(-1)] || 'application/octet-stream');
-      res.end(readFileSync('dist' + name));
+      if (name === '/sw.js') {
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(readFileSync('dist/sw.js', 'utf8') + '\n// Test deployment ' + workerRevision);
+      } else {
+        res.end(readFileSync('dist' + name));
+      }
     } catch { res.writeHead(404).end(); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -147,6 +153,38 @@ async function main() {
       });
       assert.deepEqual(identity, [true, true, false]);
       await verifySession(page);
+      // A release during an interval must wait until the session ends.
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.reload();
+      await page.locator('#ticket [data-act="start"]').click();
+      workerRevision++;
+      await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        const changed = new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once:true}));
+        await registration.update();
+        await changed;
+      });
+      assert.equal(await page.evaluate(() => updatePending && view === 'run'), true);
+      await Promise.all([page.waitForEvent('load'), page.evaluate(() => end())]);
+
+      const cacheComplete = await page.evaluate(async () => {
+        const resources = [...document.querySelectorAll('script[src],link[rel="stylesheet"]')]
+          .map(el => el.src || el.href);
+        for (const url of [...resources, ...exerciseSketchAssets]) {
+          if (!(await caches.match(new URL(url, location.href)))) return false;
+        }
+        return true;
+      });
+      assert.ok(cacheComplete, 'All shell scripts, styles and exercise atlases must be cached');
+      await page.context().setOffline(true);
+      await page.reload();
+      await page.locator('#ticket [data-act="start"]').click();
+      await page.evaluate(() => document.getElementById('sketchAtlas').decode());
+      for (const [width,height] of [[320,568], [844,390], [1280,800]]) {
+        await page.setViewportSize({width,height});
+        const pause = await page.locator('#stagePause').boundingBox();
+        assert.ok(pause && pause.y >= 0 && pause.y + pause.height <= height + 1);
+      }
       assert.deepEqual(errors, []);
       console.log('Workout checks passed');
     } finally { await browser.close(); }
