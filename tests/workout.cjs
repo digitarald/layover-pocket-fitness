@@ -59,6 +59,54 @@ async function verify(page) {
   }
 }
 
+async function verifySession(page) {
+  await page.reload();
+  await page.locator('[data-r="2"]').click();
+  await page.locator('#ticket [data-act="start"]').click();
+  await page.locator('#stagePause').click();
+  const remaining = () => page.evaluate(() => session.pausedMs);
+  const frozen = await remaining();
+  await page.locator('#modifyCurrent').click();
+  await page.locator('[data-variation="1"]').click();
+  assert.equal(await remaining(), frozen);
+  await page.getByRole('button', {name:'End session', exact:true}).click();
+  await page.keyboard.press('Escape');
+  assert.equal(await remaining(), frozen);
+  await page.locator('#stagePause').click();
+  assert.equal(await remaining(), null);
+
+  const catchup = await page.evaluate(() => {
+    const sounds = [];
+    const play = bowls.play;
+    bowls.play = cue => sounds.push(cue);
+    clearInterval(session.interval);
+    session.index = session.steps.findIndex(step => step.key === 'hinge');
+    session.deadline = Date.now() + 21000;
+    renderRun();
+    session.deadline -= 1000;
+    paint();
+    paint();
+    const side = document.getElementById('stageTarget').textContent;
+    const before = session.index;
+    session.deadline = Date.now() - 56000;
+    tick(false);
+    bowls.play = play;
+    return {side, sounds, advanced:session.index - before};
+  });
+  assert.match(catchup.side, /right foot/i);
+  assert.deepEqual(catchup.sounds, ['side']);
+  assert.ok(catchup.advanced > 1);
+
+  await page.evaluate(() => end());
+  await page.locator('[data-r="3"]').click();
+  await page.locator('#ticket [data-act="start"]').click();
+  await page.locator('#stretchSetup').click();
+  assert.equal(await remaining(), 30000);
+  await page.locator('#stagePause').click();
+  assert.equal(await remaining(), null);
+  await page.evaluate(() => end());
+}
+
 async function main() {
   const server = createServer((req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
@@ -98,6 +146,7 @@ async function main() {
         return [exerciseSketches.has(hinge.id), hinge.splitSide, steps.find(step => step.key === 'bridge').splitSide];
       });
       assert.deepEqual(identity, [true, true, false]);
+      await verifySession(page);
       assert.deepEqual(errors, []);
       console.log('Workout checks passed');
     } finally { await browser.close(); }
