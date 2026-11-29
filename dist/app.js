@@ -2,7 +2,7 @@ function icon(name) { return '<svg class="icon" aria-hidden="true" focusable="fa
 const $=id=>document.getElementById(id);
 const moves={
  push:["Tempo push-up","8–12 reps","Keep a straight line from heels to head. Lower for two counts, then press the floor away."],
- row:["Self-resisted row","6–8 each side","Reach one arm forward and hold its wrist with your other hand. Draw your elbow toward your ribs. Press harder with the other hand for more resistance. Switch halfway."],
+ row:["Self-resisted row","4–6 each side","Stand or kneel tall. Reach one arm forward and hold its wrist with the other hand. Draw your elbow toward your ribs. Press harder with the other hand for more resistance. Switch halfway."],
  lungeDrive:["Reverse lunge to knee drive","4–6 each side","Step back into a lunge. Press through your front foot to stand and bring the back knee forward and up. Set it down and alternate sides."],
  climber:["Slow mountain climber","6–10 each side","Start in a high plank with hands under shoulders. Bring one knee toward your chest, step it back, then switch. Keep your hips level."],
  reverseCrunch:["Reverse crunch","8–12 reps","Lie on your back with bent knees above your hips. Curl your hips a little off the floor, then lower slowly. Keep the swing out of your legs."],
@@ -13,11 +13,11 @@ const moves={
  overheadSweep:["Prone overhead sweep","6–10 reps","Lie face down, elbows bent in a W. Look at the floor, lift your hands slightly, then reach both arms forward. Draw your elbows back to the W."],
  side:["Side plank","15–20 sec per side","Stack your feet or stagger them. Lift hips with your elbow beneath your shoulder. Switch sides halfway."],
  reachThrough:["Side plank reach-through","3–5 each side","Start in a side plank on one forearm. Reach your top hand under your ribs, then turn your chest open and reach up. Switch sides at 0:20."],
- bridge:["Single-leg bridge","6–10 each side","Lie on your back, plant one heel, and lift the other foot. Raise your hips without twisting. Switch halfway."],
- hinge:["Single-leg hip hinge","6–8 each side","Soften the standing knee, send your hips back, and reach the free leg behind you. Keep your hips level."],
+ bridge:["Single-leg bridge","4–6 each side","Lie on your back, plant one heel, and lift the other foot. Raise your hips without twisting. Switch halfway."],
+ hinge:["Single-leg hip hinge","4–6 each side","Soften the standing knee, send your hips back, and reach the free leg behind you. Keep hips level. Switch sides halfway."],
  bicycle:["Slow bicycle crunch","10–16 total · 5–8 per side","Lie on your back with knees lifted and fingertips light behind your head. Turn one shoulder toward the opposite knee as the other leg extends. Pause briefly, then switch. Count each side as one rep."],
  split:["Split squat","6–10 each side","Set a long staggered stance. Bend both knees, keep the front heel down, then stand. Switch halfway."],
- calf:["Single-leg calf raise","8–12 each side","Rise onto the ball of one foot with control, pause, then lower. Touch a wall for balance."],
+ calf:["Single-leg calf raise","6–8 each side","Lift one heel while the other foot hovers. Pause, then lower. Steady yourself on a wall. Switch halfway."],
  kneeTuck:["Seated knee tuck","8–12 reps","Sit with your hands just behind your hips. Lean back slightly and lift your feet. Extend both legs partway, then draw your knees back in."],
  swimmer:["Prone swimmer", "4–6 reps", "Lie face down and look at the floor. Hover your hands, sweep from overhead toward your back pockets, then return. Out and back counts as one."],
  plankLift:["Forearm plank leg lift", "4–6 each side", "From a forearm plank, lift one foot a few inches. Set it down quietly and switch. Keep your hips level."],
@@ -42,13 +42,13 @@ const moves={
  forearmStretch:["Forearm stretch", "30 sec each side", "Reach the stretching arm forward, palm up. With your other hand, gently guide the fingers down."],
  innerThigh:["Standing inner-thigh stretch", "30 sec each side", "Stand wide with toes forward. Keep the stretching leg straight and bend the opposite knee, shifting your hips toward it."],
  neckStretch:["Seated neck side bend", "30 sec each side", "Sit tall and let your ear tip away from the stretching shoulder. Keep both shoulders relaxed."],
- curl:["Self-resisted curl", "6–8 each side", "Place one hand over the opposite wrist. Bend the working elbow against gentle hand pressure, then lower. Switch halfway."],
+ curl:["Self-resisted curl", "4–6 each side", "Sit or stand tall and place one hand over the opposite wrist. Bend the working elbow against gentle hand pressure, then lower. Switch halfway."],
  wallSlide:["Forearm wall slide", "6–10 reps", "Face a wall with forearms resting against it. Slide them up as far as comfortable, then slowly return."],
  scapPush:["Shoulder blade push-up", "8–12 reps", "Start in a high plank. With elbows straight, let your shoulder blades move gently together, then press the floor away."],
- tricepsPress:["Self-resisted triceps press", "6–8 each side", "Keep the working elbow by your ribs. Straighten that arm as the other hand gently resists at the wrist. Switch halfway."],
- shoulderTap:["Plank shoulder tap", "4–6 each side", "From a high plank with feet apart, lift one hand and tap the opposite shoulder. Keep your hips level and alternate."],
+ tricepsPress:["Self-resisted triceps press", "4–6 each side", "Keep the working elbow by your ribs. Straighten that arm as the other hand gently resists at the wrist. Switch halfway."],
+ standingCross:["Standing cross-body knee drive","5–8 each side","Stand tall. Lift one knee and turn your opposite shoulder toward it. Set the foot down quietly and alternate."],
  lateralLunge:["Lateral lunge", "4–6 each side", "Step sideways, send your hips back and bend the stepping knee. Push through that foot to return. Alternate sides."],
- sideLift:["Side-lying leg lift", "6–10 each side", "Lie on your side with hips stacked. Lift the top leg a short distance, then lower slowly. Switch halfway."],
+ sideLift:["Side-lying leg lift", "5–7 each side", "Lie on your side with hips stacked. Lift the top leg a short distance, then lower slowly. Switch halfway."],
  toeRaise:["Standing toe raise", "8–12 reps", "Rest fingertips on a wall for balance. Keep your heels planted, lift the fronts of both feet and slowly lower."]
 };
 const bilateralStretches = new Set(["butterfly", "childPose"]);
@@ -86,7 +86,7 @@ const easierMoves = {
   wallSlide: ["Short wall slide", moves.wallSlide[1], "Keep the forearms against the wall and slide them up only a short distance."],
   scapPush: ["Wall shoulder blade push-up", moves.scapPush[1], "Place hands on a wall. Keep elbows straight and gently move your chest toward and away from the wall."],
   tricepsPress: ["Light triceps press", moves.tricepsPress[1], "Use only light pressure from your opposite hand as the working elbow straightens. Switch halfway."],
-  shoulderTap: ["Kneeling shoulder tap", moves.shoulderTap[1], "Start on hands and knees. Keep your trunk steady as you tap the opposite shoulder and alternate."],
+  standingCross:["Supported cross-body march", moves.standingCross[1], "Use fingertips on a wall for balance. March with a small turn toward each lifted knee. Alternate sides."],
   lateralLunge: ["Shallow lateral lunge", moves.lateralLunge[1], "Take a shorter step to the side and use a small knee bend before standing. Alternate sides."],
   sideLift: ["Bent-knee clamshell", moves.sideLift[1], "Lie on your side with knees bent and feet together. Open the top knee without rolling back. Switch halfway."],
   toeRaise: ["Small toe raise", moves.toeRaise[1], "Hold the wall and lift your toes just a little. Lower with both heels still on the floor."],
@@ -122,22 +122,22 @@ const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or set
  ]};
 const options=[
  {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",art:"full-body",sets:[
-   ["squat", "push", "row", "reverseCrunch"],
-   ["squat", "push", "row", "climber", "lungeDrive", "reverseCrunch"],
-   ["squat", "push", "hinge", "climber", "row", "reverseCrunch", "lungeDrive", "reachThrough"],
-   ["squat", "push", "hinge", "climber", "row", "reverseCrunch", "lungeDrive", "reachThrough", "swimmer", "split", "plankLift", "bridge"]
+   ["squat", "row", "push", "reverseCrunch"],
+   ["squat", "row", "climber", "bridge", "push", "reverseCrunch"],
+   ["squat", "row", "climber", "bridge", "swimmer", "reachThrough", "reverseCrunch", "push"],
+   ["hinge", "row", "squat", "wallSlide", "lungeDrive", "climber", "swimmer", "reachThrough", "push", "reverseCrunch", "bridge", "plankLift"]
  ]},
  {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",art:"upper-body",sets:[
    ["push", "row", "swimmer", "bicycle"],
-   ["push", "row", "pike", "bicycle", "swimmer", "side"],
-   ["push", "row", "pike", "bicycle", "swimmer", "curl", "side", "overheadSweep"],
-   ["push", "row", "pike", "bicycle", "swimmer", "tricepsPress", "shoulderTap", "curl", "scapPush", "overheadSweep", "side", "wallSlide"]
+   ["pike", "bicycle", "push", "row", "side", "swimmer"],
+   ["pike", "bicycle", "swimmer", "curl", "push", "row", "side", "overheadSweep"],
+   ["pike", "bicycle", "wallSlide", "tricepsPress", "side", "overheadSweep", "push", "row", "swimmer", "curl", "scapPush", "kneeTuck"]
  ]},
  {name:"Ground Control",desc:"Single-leg strength and a steady core.",art:"legs-core",sets:[
-   ["hinge", "reverseCrunch", "bridge", "calf"],
-   ["hinge", "calf", "lungeDrive", "reverseCrunch", "bridge", "kneeTuck"],
-   ["halfSquat", "reachThrough", "hinge", "calf", "lungeDrive", "reverseCrunch", "bridge", "kneeTuck"],
-   ["halfSquat", "reachThrough", "hinge", "calf", "lungeDrive", "reverseCrunch", "bridge", "toeRaise", "lateralLunge", "kneeTuck", "walkout", "sideLift"]
+   ["hinge", "calf", "bridge", "reverseCrunch"],
+   ["hinge", "toeRaise", "lungeDrive", "calf", "bridge", "reverseCrunch"],
+   ["hinge", "toeRaise", "lungeDrive", "calf", "halfSquat", "reachThrough", "bridge", "reverseCrunch"],
+   ["hinge", "toeRaise", "lateralLunge", "standingCross", "lungeDrive", "calf", "halfSquat", "reachThrough", "bridge", "reverseCrunch", "walkout", "sideLift"]
  ]},
  stretchRoutine
 ];
@@ -251,7 +251,7 @@ function preview() {
     return;
   }
   show(heading + '<details class="warm-brief"><summary>Dynamic warm-up <small>' + fmt(warmSeconds[d]) + '</small></summary>' + moveRow('march') + moveRow('sweep') + '</details>' + '<h3>' + rounds + ' rounds</h3>' +
-    '<p class="muted">Work for up to 40 seconds per move. Take 10 seconds to change position and 30 seconds to rest between pairs. Pause for more time whenever you need it.</p>' +
+    '<p class="muted">Work for up to 40 seconds per move. Take 10 seconds to set up for the second move. Use the 30-second break to recover and set up the next pair. Pause for more time whenever you need it.</p>' +
     list().map((key, index) => (index % 2 === 0 ? '<h4 class="pair-heading">Pair ' + (index / 2 + 1) + '</h4>' : '') + moveRow(key)).join('') +
     moveRow('walk', fmt(cooldownSeconds[d])) + startButton);
 }
