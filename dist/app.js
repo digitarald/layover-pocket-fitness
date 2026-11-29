@@ -68,7 +68,11 @@ const durations = [10, 15, 20, 30];
 const rounds = 2;
 const warmSeconds = [90, 120, 180, 240];
 const cooldownSeconds = [60, 90, 90, 150];
-let d=1,r=0,plan=[],pos=0,deadline=0,paused=null,job=null,view="home";
+let d = 1, r = 0, view = 'home';
+const session = {
+  steps: [], index: 0, deadline: 0, pausedMs: null, interval: null, wasPaused: false,
+  totalSeconds: 0, secondsAfter: 0, lastPaintedSecond: null
+};
 const current = () => options[r];
 const rotationKey = routine => 'layover:warmup:' + routine.art;
 const floorFlow = options.map(routine => {
@@ -157,15 +161,15 @@ let editing = null;
 function editMove(key, source) {
   if (!key || editing) return;
   const from = view;
-  const running = from === 'run' && paused === null;
-  if (running) paused = Math.max(0, deadline - Date.now());
+  const running = from === 'run' && session.pausedMs === null;
+  if (running) freezeClock();
   const briefRow = source ? Array.from($('modal').querySelectorAll('[data-move]')).indexOf(source) : -1;
   editing = {key, from, running, briefRow};
   view = 'modify';
   syncScreenLock();
   const selected = selectedIndex(key);
-  const timedSlot = from === 'run' && plan[pos].phase === 'Cooldown'
-    ? fmt(plan[pos].sec) : source?.querySelector('small')?.textContent;
+  const timedSlot = from === 'run' && session.steps[session.index].phase === 'Cooldown'
+    ? fmt(session.steps[session.index].sec) : source?.querySelector('small')?.textContent;
   const buttons = variations(key).map((id, index) =>
     '<button class="variation" aria-pressed="' + (index === selected) + '" data-variation="' + index + '">' +
     '<span class="variation-name">' + exercises[id].title + '</span><span class="routine-check">' +
@@ -192,14 +196,14 @@ function closeEditor(index) {
     return;
   }
   $('modal').close();
-  if (index !== undefined) plan = makePlan();
+  if (index !== undefined) session.steps = makePlan();
   if (running) {
-    deadline = Date.now() + paused;
-    paused = null;
+    session.deadline = Date.now() + session.pausedMs;
+    session.pausedMs = null;
   }
   view = 'run';
   renderRun();
-  $(plan[pos].key ? 'modifyCurrent' : 'modifyNext').focus();
+  $(session.steps[session.index].key ? 'modifyCurrent' : 'modifyNext').focus();
 }
 function preview() {
   view = 'preview';
@@ -306,9 +310,6 @@ function makePlan(input = selection()) {
   return steps;
 }
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-let sessionTotal = 0;
-let secondsAfter = 0;
-let lastPaintedSecond = null;
 
 function showTarget(step) {
   const target = step.target || '';
@@ -391,12 +392,12 @@ function renderGuide(step) {
 $('sketchAtlas').addEventListener('load', event => event.currentTarget.classList.remove('loading-sketch'));
 $('sketchAtlas').addEventListener('error', () => {
   failedAtlases.add($('sketchAtlas').getAttribute('src'));
-  if (view === 'run') renderGuide(plan[pos]);
+  if (view === 'run') renderGuide(session.steps[session.index]);
 });
 let screenLock = null;
 let requestingLock = false;
 function needsScreenLock() {
-  return view === 'run' && paused === null && document.visibilityState === 'visible';
+  return view === 'run' && session.pausedMs === null && document.visibilityState === 'visible';
 }
 async function syncScreenLock() {
   if (!navigator.wakeLock) return;
@@ -416,25 +417,25 @@ async function syncScreenLock() {
   finally { requestingLock = false; }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { lastPaintedSecond = null; tick(false); }
+  if (document.visibilityState === 'visible') { session.lastPaintedSecond = null; tick(false); }
   syncScreenLock();
 });
 
 function start() {
   bowls.unlock();
   refreshSoundButton();
-  clearInterval(job);
+  clearInterval(session.interval);
   if ($('modal').open) $('modal').close();
-  plan = makePlan();
+  session.steps = makePlan();
   if (current() !== stretchRoutine) {
     try { localStorage.setItem(rotationKey(current()), floorFlow[r] ? 'standing' : 'floor'); }
     catch { /* The next session still rotates in memory. */ }
   }
-  sessionTotal = plan.reduce((sum, step) => sum + step.sec, 0);
-  pos = 0;
-  paused = null;
+  session.totalSeconds = session.steps.reduce((sum, step) => sum + step.sec, 0);
+  session.index = 0;
+  session.pausedMs = null;
   view = 'run';
-  deadline = Date.now() + plan[0].sec * 1000;
+  session.deadline = Date.now() + session.steps[0].sec * 1000;
   document.body.classList.add('in-session');
   const stage = $('sessionStage');
   stage.hidden = false;
@@ -447,28 +448,28 @@ function start() {
   $('stageNextButton').hidden = false;
   renderRun();
   $('stageTitle').focus();
-  job = setInterval(tick, 200);
+  session.interval = setInterval(tick, 200);
 }
 function renderRun() {
   syncScreenLock();
-  const step = plan[pos];
-  const next = plan[pos + 1];
+  const step = session.steps[session.index];
+  const next = session.steps[session.index + 1];
   const preparing = !step.key && next;
   $('sessionStage').classList.toggle('resting', Boolean(preparing));
-  $('stagePhase').textContent = paused === null ? step.phase : 'Paused · ' + step.phase;
+  $('stagePhase').textContent = session.pausedMs === null ? step.phase : 'Paused · ' + step.phase;
   $('stageTitle').textContent = step.title;
   showTarget(step);
   $('cueText').textContent = step.cue;
   renderGuide(step);
   $('effortCue').hidden = !step.phase.startsWith('Round ');
-  $('stretchSetup').hidden = current() !== stretchRoutine || paused !== null;
+  $('stretchSetup').hidden = current() !== stretchRoutine || session.pausedMs !== null;
   $('modifyCurrent').hidden = Boolean(preparing);
   const modify = $('modifyCurrent');
   modify.title = current() === stretchRoutine ? 'Gentler option' : 'Modify exercise';
   modify.setAttribute('aria-label', modify.title);
   $('modifyNext').hidden = !preparing;
-  $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? step.phase + ' remaining' : 'Interval remaining';
-  $('stagePause').innerHTML = paused === null ? icon('pause') + (preparing ? ' More time' : ' Pause') : icon('play') + ' Resume';
+  $('clockLabel').textContent = session.pausedMs !== null ? 'Paused' : preparing ? step.phase + ' remaining' : 'Interval remaining';
+  $('stagePause').innerHTML = session.pausedMs === null ? icon('pause') + (preparing ? ' More time' : ' Pause') : icon('play') + ' Resume';
   let nextName = next?.title;
   if (next?.title === step.title) nextName = next.target;
   const nextLabel = next ? 'Up next · ' + nextName : 'Final interval';
@@ -488,35 +489,35 @@ function renderRun() {
     return 'M' + x + ' 14V' + (i * unit % 5 === 0 ? 0 : 7);
   });
   $('scaleMarks').setAttribute('d', marks.join(' '));
-  secondsAfter = plan.slice(pos + 1).reduce((sum, part) => sum + part.sec, 0);
-  lastPaintedSecond = null;
+  session.secondsAfter = session.steps.slice(session.index + 1).reduce((sum, part) => sum + part.sec, 0);
+  session.lastPaintedSecond = null;
   paint();
 }
 function paint() {
-  const seconds = Math.max(0, Math.ceil((paused ?? (deadline - Date.now())) / 1000));
-  if (seconds === lastPaintedSecond) return;
-  const step = plan[pos];
-  const previous = lastPaintedSecond;
-  lastPaintedSecond = seconds;
+  const seconds = Math.max(0, Math.ceil((session.pausedMs ?? (session.deadline - Date.now())) / 1000));
+  if (seconds === session.lastPaintedSecond) return;
+  const step = session.steps[session.index];
+  const previous = session.lastPaintedSecond;
+  session.lastPaintedSecond = seconds;
   const side = sideAt(step, seconds);
   const changedSide = side && previous !== null && side !== sideAt(step, previous);
   if (side && (previous === null || changedSide)) {
     showSide(step, side);
-    $('stageAnnounce').textContent = [paused === null ? step.phase : 'Paused', step.title, actionLabel(step, side), step.splitSide ? step.target : ''].filter(Boolean).join('. ');
+    $('stageAnnounce').textContent = [session.pausedMs === null ? step.phase : 'Paused', step.title, actionLabel(step, side), step.splitSide ? step.target : ''].filter(Boolean).join('. ');
   }
-  if (paused === null && previous === seconds + 1) {
+  if (session.pausedMs === null && previous === seconds + 1) {
     const untilSwitch = step.splitSide && seconds > step.sec / 2 ? seconds - step.sec / 2 : seconds;
     if (changedSide) bowls.play('side');
     else if (untilSwitch > 0 && untilSwitch <= 5) bowls.play('count');
   }
-  const left = seconds + secondsAfter;
+  const left = seconds + session.secondsAfter;
   $('clock').textContent = fmt(seconds);
-  $('scaleClip').setAttribute('width', 300 * seconds / plan[pos].sec);
+  $('scaleClip').setAttribute('width', 300 * seconds / session.steps[session.index].sec);
   $('remaining').textContent = fmt(left) + ' left';
-  $('fill').style.width = (100 * (1 - left / sessionTotal)) + '%';
+  $('fill').style.width = (100 * (1 - left / session.totalSeconds)) + '%';
 }
 function complete() {
-  clearInterval(job);
+  clearInterval(session.interval);
   view = 'done';
   syncScreenLock();
   $('sessionStage').classList.add('finished');
@@ -539,36 +540,56 @@ function complete() {
   $('stagePause').focus();
 }
 function tick(allowSound = true) {
-  if (paused !== null || view !== 'run') return;
+  if (session.pausedMs !== null || view !== 'run') return;
   const now = Date.now();
-  const old = pos;
-  const onTime = allowSound && now - deadline < 800;
-  while (now >= deadline) {
-    if (++pos === plan.length) {
-      if (onTime && pos === old + 1) bowls.play('change');
+  const old = session.index;
+  const onTime = allowSound && now - session.deadline < 800;
+  while (now >= session.deadline) {
+    if (++session.index === session.steps.length) {
+      if (onTime && session.index === old + 1) bowls.play('change');
       complete();
       return;
     }
-    deadline += plan[pos].sec * 1000;
+    session.deadline += session.steps[session.index].sec * 1000;
   }
-  if (old === pos) {
+  if (old === session.index) {
     paint();
     return;
   }
-  if (onTime && pos === old + 1) {
-    const from = plan[old], to = plan[pos];
+  if (onTime && session.index === old + 1) {
+    const from = session.steps[old], to = session.steps[session.index];
     bowls.play(from.key === to.key && from.namedSide && to.namedSide && from.namedSide !== to.namedSide ? 'side' : 'change');
   }
   renderRun();
 }
-function exitModal(){if(editing){closeEditor();return}if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';syncScreenLock();show('<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
+function freezeClock() {
+  if (session.pausedMs === null) session.pausedMs = Math.max(0, session.deadline - Date.now());
+}
+function exitModal() {
+  if (editing) return closeEditor();
+  if (view === 'confirm') {
+    if (session.wasPaused) {
+      $('modal').close();
+      view = 'run';
+      renderRun();
+      return;
+    }
+    return resume();
+  }
+  if (view !== 'run') return end();
+  session.wasPaused = session.pausedMs !== null;
+  freezeClock();
+  view = 'confirm';
+  syncScreenLock();
+  show('<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');
+}
 function end(){
  const wasSession = !$('sessionStage').hidden;
  if (wasSession) {
    choices.clear();
    if (current() !== stretchRoutine) floorFlow[r] = !floorFlow[r];
  }
- clearInterval(job);
+ clearInterval(session.interval);
  view = 'home';
  syncScreenLock();
   if (updatePending) {
@@ -580,16 +601,39 @@ function end(){
  document.body.classList.remove('in-session');
  if (wasSession) document.querySelector('#ticket [data-act="start"]').focus();
 }
-function resume(){bowls.unlock();if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+function resume() {
+  bowls.unlock();
+  if ($('modal').open) $('modal').close();
+  session.deadline = Date.now() + session.pausedMs;
+  session.pausedMs = null;
+  view = 'run';
+  renderRun();
+}
+function togglePause() {
+  if (session.pausedMs !== null) return resume();
+  freezeClock();
+  renderRun();
+}
+function nextInterval() {
+  session.index++;
+  if (session.index === session.steps.length) return complete();
+  const duration = session.steps[session.index].sec * 1000;
+  session.deadline = Date.now() + duration;
+  if (session.pausedMs !== null) session.pausedMs = duration;
+  renderRun();
+}
+const actions = {preview, start, exit:exitModal, resume, end, pause:togglePause, next:nextInterval};
+document.addEventListener('click', event => {
+ const b = event.target.closest('button');
+ if (!b) return;
  if (b.id === 'guideToggle') {
    guideMode = guideMode === 'sketch' ? 'description' : 'sketch';
    try { localStorage.setItem('layover:guide', guideMode); } catch {}
-   renderGuide(plan[pos]);
+   renderGuide(session.steps[session.index]);
    return;
  }
  if (b.id === 'stretchSetup') {
-   paused = plan[pos].sec * 1000;
+   session.pausedMs = session.steps[session.index].sec * 1000;
    renderRun();
    $('stagePause').focus();
    return;
@@ -597,8 +641,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if (b.id === 'soundToggle') { bowls.toggle(); refreshSoundButton(); return; }
  if (b.dataset.move) { editMove(b.dataset.move, b); return; }
  if (b.dataset.variation !== undefined && editing) { closeEditor(Number(b.dataset.variation)); return; }
- if (b.dataset.act === 'modify') { editMove(plan[b.id === 'modifyNext' ? pos + 1 : pos].key); return; }
- if(b.dataset.d!==undefined){d=+b.dataset.d;home();$('times').children[d].focus();return}if(b.dataset.r!==undefined){if(r!==+b.dataset.r) choices.clear();r=+b.dataset.r;home();$('cards').children[r].focus();return}const a=b.dataset.act;if(b.id==='guide')guide();if(b.id==='workouts')$('times').scrollIntoView({block:'center',behavior:'smooth'});if(a==='preview')preview();if(a==='start')start();if(a==='exit')exitModal();if(a==='resume')resume();if(a==='end')end();if(a==='pause'){if(paused===null){paused=Math.max(0,deadline-Date.now());renderRun()}else resume()}if(a==='next'){if(++pos===plan.length){complete();return}deadline=Date.now()+plan[pos].sec*1000;if(paused!==null)paused=plan[pos].sec*1000;renderRun()}});
+ if (b.dataset.act === 'modify') { editMove(session.steps[b.id === 'modifyNext' ? session.index + 1 : session.index].key); return; }
+ if (b.dataset.d !== undefined) {
+   d = Number(b.dataset.d);
+   home();
+   $('times').children[d].focus();
+   return;
+ }
+ if (b.dataset.r !== undefined) {
+   const routine = Number(b.dataset.r);
+   if (r !== routine) choices.clear();
+   r = routine;
+   home();
+   $('cards').children[r].focus();
+   return;
+ }
+ if (b.id === 'guide') return guide();
+ if (b.id === 'workouts') return $('times').scrollIntoView({block:'center', behavior:'smooth'});
+ if (Object.hasOwn(actions, b.dataset.act)) actions[b.dataset.act]();
+});
 document.addEventListener('keydown', e => {
  if (e.key === 'Escape' && !$('modal').open && !$('sessionStage').hidden) {
    e.preventDefault();
