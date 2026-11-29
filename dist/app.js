@@ -123,15 +123,15 @@ const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or set
 const options=[
  {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",art:"full-body",sets:[
    ["squat", "push", "row", "reverseCrunch"],
-   ["squat", "push", "lungeDrive", "row", "climber", "reverseCrunch"],
-   ["squat", "push", "hinge", "row", "lungeDrive", "reachThrough", "climber", "reverseCrunch"],
-   ["squat", "push", "hinge", "row", "lungeDrive", "reachThrough", "swimmer", "split", "plankLift", "bridge", "climber", "reverseCrunch"]
+   ["squat", "push", "row", "climber", "lungeDrive", "reverseCrunch"],
+   ["squat", "push", "hinge", "climber", "row", "reverseCrunch", "lungeDrive", "reachThrough"],
+   ["squat", "push", "hinge", "climber", "row", "reverseCrunch", "lungeDrive", "reachThrough", "swimmer", "split", "plankLift", "bridge"]
  ]},
  {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",art:"upper-body",sets:[
    ["push", "row", "swimmer", "bicycle"],
    ["push", "row", "pike", "bicycle", "swimmer", "side"],
    ["push", "row", "pike", "bicycle", "swimmer", "curl", "side", "overheadSweep"],
-   ["push", "row", "side", "curl", "swimmer", "bicycle", "pike", "tricepsPress", "scapPush", "wallSlide", "shoulderTap", "overheadSweep"]
+   ["push", "row", "pike", "bicycle", "swimmer", "tricepsPress", "shoulderTap", "curl", "scapPush", "overheadSweep", "side", "wallSlide"]
  ]},
  {name:"Ground Control",desc:"Single-leg strength and a steady core.",art:"legs-core",sets:[
    ["hinge", "reverseCrunch", "bridge", "calf"],
