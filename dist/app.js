@@ -1,9 +1,18 @@
 function icon(name) { return '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"></use></svg>'; }
 const $=id=>document.getElementById(id);
 const moves={
+ inchworm:["Inchworm + push-up", "3–5 trips", "Bend your knees, place your hands down and walk them out to a plank. Do one push-up, walk your hands back and stand. That is one trip."],
+ squatReach:["Squat and reach", "Easy pace", "Sit into a comfortable squat. As you stand, reach one arm up. Alternate arms."],
+ lateralHug:["Lateral lunge to knee hug", "Alternate sides", "Step sideways into a shallow lunge. Return to standing and briefly draw that knee up, then switch sides."],
+ warmWalk:["Easy inchworm", "Easy pace", "Bend your knees and walk your hands out to a plank. Walk back and stand. If you feel ready, add one easy push-up on the last trip."],
+ walkTap:["Walkout and shoulder tap", "Easy pace", "Walk your hands out to a plank. Tap each shoulder once, walk back and stand. Move slowly."],
+ lungeRotate:["World’s Greatest Stretch", "Move slowly", "Place the foot on the named side forward in a lunge, opposite hand down. Turn your chest toward the front knee and reach up. Lower your hand and repeat."],
+ rotateRock:["Lunge rotation and rock-back", "Move slowly", "Lunge with the named foot forward. Plant the opposite hand, turn toward the front knee and reach up. Lower your hand and back knee, then shift your hips back. Return and repeat."],
+ armSweep:["Arm circles and chest opener", "Easy pace", "Circle your arms gently. Open them wide, then bring them forward as if hugging yourself. Repeat."],
+
  push:["Tempo push-up","8–12 reps","Keep a straight line from heels to head. Lower for two counts, then press the floor away."],
  row:["Self-resisted row","4–6 each side","Stand or kneel tall. Reach one arm forward and hold its wrist with the other hand. Draw your elbow toward your ribs. Press harder with the other hand for more resistance. Switch halfway."],
- lungeDrive:["Reverse lunge to knee drive","4–6 each side","Step back into a lunge. Press through your front foot to stand and bring the back knee forward and up. Set it down and alternate sides."],
+ lungeDrive:["Reverse lunge to knee drive","4–6 each side","Step back into a lunge. Press through your front foot to stand and bring the back knee forward and up. Balance for a beat, then set it down and alternate."],
  climber:["Slow mountain climber","6–10 each side","Start in a high plank with hands under shoulders. Bring one knee toward your chest, step it back, then switch. Keep your hips level."],
  reverseCrunch:["Reverse crunch","8–12 reps","Lie on your back with bent knees above your hips. Curl your hips a little off the floor, then lower slowly. Keep the swing out of your legs."],
  squat:["Pause squat","10–15 reps","Sit down between your hips, pause briefly, and stand tall. Keep both feet planted."],
@@ -53,6 +62,15 @@ const moves={
 };
 const bilateralStretches = new Set(["butterfly", "childPose"]);
 const easierMoves = {
+  inchworm: ["Inchworm without push-up", "3–5 trips", "Walk your hands out as far as comfortable, then walk back and stand. Skip the push-up."],
+  squatReach: ["Shallow squat and reach", "Easy pace", "Use a small knee bend and reach forward as you stand."],
+  lateralHug: ["Side step and toe tap", "Alternate sides", "Step to the side with a small knee bend, then bring the foot back to tap down."],
+  warmWalk: ["Standing hinge and reach", "Easy pace", "Keep both feet planted. Hinge at your hips and reach forward, then stand tall."],
+  walkTap: ["Walkout without taps", "Easy pace", "Bend your knees, walk your hands forward as far as comfortable and return to standing."],
+  lungeRotate: ["Kneeling lunge rotation", "Move slowly", "Rest the back knee down. Keep the hand on the front-leg side on your hip and turn your chest gently toward that knee."],
+  rotateRock: ["Kneeling rock-back", "Move slowly", "Start in a half-kneel with the named foot forward. Shift your hips back a little and return."],
+  armSweep: ["Low arm sweeps", "Easy pace", "Keep your arms below shoulder height. Open them gently and bring them back in."],
+
   push: ["Kneeling tempo push-up", moves.push[1], "Lower your knees. Keep a straight line from knees to head and take two counts to lower."],
   row: ["Lighter self-resisted row", moves.row[1], "Ease the pressure from your opposite hand as you draw your elbow back. Switch halfway."],
   lungeDrive: ["Reverse lunge with toe tap", moves.lungeDrive[1], "Step back and lunge. Stand and tap the back foot beside the front foot. Alternate sides."],
@@ -146,7 +164,45 @@ const rounds = 2;
 const warmSeconds = [90, 120, 180, 240];
 const cooldownSeconds = [60, 90, 90, 150];
 let d=1,r=0,plan=[],pos=0,deadline=0,paused=null,job=null,view="home";
-const current=()=>options[r],list=()=>current().sets[d];
+const current = () => options[r];
+const rotationKey = routine => 'layover:warmup:' + routine.art;
+const floorFlow = options.map(routine => {
+  try {
+    const saved = localStorage.getItem(rotationKey(routine));
+    if (saved !== null) return saved === 'floor';
+  } catch { /* Use the in-memory rotation when storage is unavailable. */ }
+  return routine.art === 'upper-body';
+});
+function list() {
+  const keys = current().sets[d];
+  if (r === 0 && !floorFlow[r]) return keys.map(key => key === 'push' ? 'inchworm' : key);
+  return keys;
+}
+function warmup() {
+  const slots = warmSeconds[d] / 30;
+  const upper = current().art === 'upper-body';
+  const entries = [];
+  function add(key, side) { entries.push({key, side}); }
+  if (floorFlow[r]) {
+    const rotation = d >= 2 ? 'rotateRock' : 'lungeRotate';
+    // Reserve two full intervals for an unhurried left and right rotation.
+    const lead = ['march', 'squatReach', 'armSweep', 'lateralHug', 'sweep'];
+    const walk = upper ? 'walkTap' : 'warmWalk';
+    if (slots === 3 && upper) {
+      add('march'); add('armSweep'); add(walk);
+    } else {
+      for (const key of lead.slice(0, slots - 3)) add(key);
+      add(slots === 3 ? 'march' : walk);
+      add(rotation, 'Left foot forward'); add(rotation, 'Right foot forward');
+    }
+  } else {
+    const sequence = upper
+      ? ['march', 'armSweep', 'squatReach', 'sweep', 'armSweep', 'lateralHug', 'march', 'armSweep']
+      : ['march', 'squatReach', 'lateralHug', 'sweep', 'armSweep', 'squatReach', 'lateralHug', 'sweep'];
+    for (const key of sequence.slice(0, slots)) add(key);
+  }
+  return entries;
+}
 function artPath(routine) {
   return './art/' + routine.art + '.webp';
 }
@@ -195,12 +251,13 @@ function moveRow(key, duration) {
     '</span><small>' + (duration || target) + '</small>' + icon('chevron') + '</button>';
 }
 let editing = null;
-function editMove(key) {
+function editMove(key, source) {
   if (!key || editing) return;
   const from = view;
   const running = from === 'run' && paused === null;
   if (running) paused = Math.max(0, deadline - Date.now());
-  editing = {key, from, running};
+  const briefRow = source ? Array.from($('modal').querySelectorAll('[data-move]')).indexOf(source) : -1;
+  editing = {key, from, running, briefRow};
   view = 'modify';
   syncScreenLock();
   const selected = choices.get(key) || 0;
@@ -213,7 +270,7 @@ function editMove(key) {
   $('modal').querySelector('[aria-pressed=true]').focus();
 }
 function closeEditor(index) {
-  const {key, from, running} = editing;
+  const {key, from, running, briefRow} = editing;
   editing = null;
   if (index !== undefined) {
     if (index === 0) choices.delete(key);
@@ -221,7 +278,7 @@ function closeEditor(index) {
   }
   if (from === 'preview') {
     preview();
-    const button = $('modal').querySelector('[data-move="' + key + '"]');
+    const button = $('modal').querySelectorAll('[data-move]')[briefRow];
     if (button.closest('details')) button.closest('details').open = true;
     button.focus();
     return;
@@ -250,7 +307,8 @@ function preview() {
       list().map(key => moveRow(key)).join('') + startButton);
     return;
   }
-  show(heading + '<details class="warm-brief"><summary>Dynamic warm-up <small>' + fmt(warmSeconds[d]) + '</small></summary>' + moveRow('march') + moveRow('sweep') + '</details>' + '<h3>' + rounds + ' rounds</h3>' +
+  const warmRows = warmup().map(({key, side}) => moveRow(key, side ? side + ' · 0:30' : '0:30')).join('');
+  show(heading + '<details class="warm-brief"><summary>' + (floorFlow[r] ? 'Floor warm-up' : 'Standing warm-up') + ' <small>' + fmt(warmSeconds[d]) + '</small></summary>' + warmRows + '</details>' + '<h3>' + rounds + ' rounds</h3>' +
     '<p class="muted">Work for up to 40 seconds per move. Take 10 seconds to set up for the second move. Use the 30-second break to recover and set up the next pair. Pause for more time whenever you need it.</p>' +
     list().map((key, index) => (index % 2 === 0 ? '<h4 class="pair-heading">Pair ' + (index / 2 + 1) + '</h4>' : '') + moveRow(key)).join('') +
     moveRow('walk', fmt(cooldownSeconds[d])) + startButton);
@@ -278,7 +336,7 @@ function deviceSettings() {
     '<p id="offlineStatus" role="status">' + (navigator.serviceWorker?.controller ?
       'Ready for offline workouts.' : 'Open online once to prepare offline workouts.') + '</p>';
 }
-function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p>' + deviceSettings() + '</div>')}
+function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Each strength routine alternates standing and floor warm-ups when you start another session. Open the warm-up in View routine to see today’s sequence.</p><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p>' + deviceSettings() + '</div>')}
 function makePlan() {
   const steps = [];
   function add(key, phase, sec, side) {
@@ -294,9 +352,7 @@ function makePlan() {
     }
     return steps;
   }
-  for (let elapsed = 0; elapsed < warmSeconds[d]; elapsed += 30) {
-    add(elapsed % 60 === 0 ? 'march' : 'sweep', 'Dynamic warm-up', 30);
-  }
+  for (const {key, side} of warmup()) add(key, 'Dynamic warm-up', 30, side);
   const circuit = list();
   for (let round = 1; round <= rounds; round++) {
     for (const [index, key] of circuit.entries()) {
@@ -359,6 +415,10 @@ function start() {
   clearInterval(job);
   if ($('modal').open) $('modal').close();
   plan = makePlan();
+  if (current() !== stretchRoutine) {
+    try { localStorage.setItem(rotationKey(current()), floorFlow[r] ? 'standing' : 'floor'); }
+    catch { /* The next session still rotates in memory. */ }
+  }
   sessionTotal = plan.reduce((sum, step) => sum + step.sec, 0);
   pos = 0;
   paused = null;
@@ -450,7 +510,10 @@ function tick(){if(paused!==null||view!=='run')return;let old=pos;while(Date.now
 function exitModal(){if(editing){closeEditor();return}if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';syncScreenLock();show('<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
 function end(){
  const wasSession = !$('sessionStage').hidden;
- if (wasSession) choices.clear();
+ if (wasSession) {
+   choices.clear();
+   if (current() !== stretchRoutine) floorFlow[r] = !floorFlow[r];
+ }
  clearInterval(job);
  view = 'home';
  syncScreenLock();
@@ -465,7 +528,7 @@ function end(){
 }
 function resume(){if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if (b.dataset.move) { editMove(b.dataset.move); return; }
+ if (b.dataset.move) { editMove(b.dataset.move, b); return; }
  if (b.dataset.variation !== undefined && editing) { closeEditor(Number(b.dataset.variation)); return; }
  if (b.dataset.act === 'modify') { editMove(plan[b.id === 'modifyNext' ? pos + 1 : pos].key); return; }
  if(b.dataset.d!==undefined){d=+b.dataset.d;home();$('times').children[d].focus();return}if(b.dataset.r!==undefined){if(r!==+b.dataset.r) choices.clear();r=+b.dataset.r;home();$('cards').children[r].focus();return}const a=b.dataset.act;if(b.id==='guide')guide();if(b.id==='workouts')$('times').scrollIntoView({block:'center',behavior:'smooth'});if(a==='preview')preview();if(a==='start')start();if(a==='exit')exitModal();if(a==='resume')resume();if(a==='end')end();if(a==='pause'){if(paused===null){paused=Math.max(0,deadline-Date.now());renderRun()}else resume()}if(a==='next'){if(++pos===plan.length){complete();return}deadline=Date.now()+plan[pos].sec*1000;if(paused!==null)paused=plan[pos].sec*1000;renderRun()}});
@@ -479,7 +542,7 @@ $('modal').addEventListener('cancel',e=>{e.preventDefault();exitModal()});
 
 let updatePending = false;
 function reloadPlanner() {
-  history.replaceState({...history.state, layoverUpdate: {r, d, view: editing?.from || view, choices: Object.fromEntries(choices)}}, '');
+  history.replaceState({...history.state, layoverUpdate: {r, d, floor: floorFlow[r], view: editing?.from || view, choices: Object.fromEntries(choices)}}, '');
   location.reload();
 }
 
@@ -491,6 +554,7 @@ if (restored) {
   if (options[restored.r] && durations[restored.d]) {
     r = restored.r;
     d = restored.d;
+    if (typeof restored.floor === 'boolean') floorFlow[r] = restored.floor;
     for (const [key, index] of Object.entries(restored.choices || {})) {
       if (Object.hasOwn(moves, key) && Number.isInteger(index) && variations(key)[index]) choices.set(key, index);
     }

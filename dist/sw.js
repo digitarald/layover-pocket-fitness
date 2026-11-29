@@ -1,6 +1,6 @@
 // Bump this version when any cached asset changes.
 const prefix = 'layover:' + self.registration.scope + ':';
-const cacheName = prefix + 'v18';
+const cacheName = prefix + 'v19';
 const scope = self.registration.scope;
 const assets = ['index.html', 'style.css', 'app.js', 'planner.css', 'art/full-body.webp', 'art/upper-body.webp', 'art/legs-core.webp', 'art/stretches.webp', 'fonts/countdown.ttf', 'app.webmanifest', 'icons/layover.svg', 'icons/apple-touch-icon.png', 'icons/layover-192.png', 'icons/layover-512.png'].map(path => new URL(path, scope).href);
 const entry = assets[0];
