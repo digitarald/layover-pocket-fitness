@@ -207,6 +207,10 @@ function end(){
  const wasSession = !$('sessionStage').hidden;
  clearInterval(job);
  view = 'home';
+  if (updatePending) {
+    reloadPlanner();
+    return;
+  }
  if ($('modal').open) $('modal').close();
  $('sessionStage').hidden = true;
  document.body.classList.remove('in-session');
@@ -220,10 +224,49 @@ document.addEventListener('keydown', e => {
    exitModal();
  }
 });
-$('modal').addEventListener('cancel',e=>{e.preventDefault();exitModal()});home();
+$('modal').addEventListener('cancel',e=>{e.preventDefault();exitModal()});
+
+let updatePending = false;
+function reloadPlanner() {
+  history.replaceState({...history.state, layoverUpdate: {r, d, view}}, '');
+  location.reload();
+}
+
+// A release can arrive while comparing routines or reading a session brief.
+const restored = history.state?.layoverUpdate;
+if (restored) {
+  const {layoverUpdate, ...rest} = history.state;
+  history.replaceState(rest, '');
+  if (options[restored.r] && durations[restored.d]) {
+    r = restored.r;
+    d = restored.d;
+  }
+}
+home();
+if (restored?.view === 'preview') preview();
+if (restored?.view === 'guide') guide();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(error => {
+  const workers = navigator.serviceWorker;
+  let controller = workers.controller;
+  workers.addEventListener('controllerchange', () => {
+    const previous = controller;
+    controller = workers.controller;
+    if (!previous || !controller || controller === previous || updatePending) return;
+    updatePending = true;
+    if ($('sessionStage').hidden) reloadPlanner();
+  });
+
+  workers.register('./sw.js', {updateViaCache: 'none'}).then(registration => {
+    const checkForUpdate = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        registration.update().catch(() => {}); // Retry when the app is next online or foregrounded.
+      }
+    };
+    if (controller) checkForUpdate();
+    document.addEventListener('visibilitychange', checkForUpdate);
+    window.addEventListener('online', checkForUpdate);
+  }).catch(error => {
     console.warn('Offline setup could not finish.', error);
   });
 }

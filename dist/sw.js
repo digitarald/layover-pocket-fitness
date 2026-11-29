@@ -1,6 +1,6 @@
 // Bump this version when any cached asset changes.
 const prefix = 'layover:' + self.registration.scope + ':';
-const cacheName = prefix + 'v11';
+const cacheName = prefix + 'v12';
 const scope = self.registration.scope;
 const assets = ['index.html', 'style.css', 'app.js', 'planner.css', 'art/full-body.webp', 'art/upper-body.webp', 'art/legs-core.webp', 'art/stretches.webp', 'fonts/countdown.ttf'].map(path => new URL(path, scope).href);
 const entry = assets[0];
@@ -19,9 +19,12 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(assets.map(url => new Request(url, {cache: 'reload'})))
-  ));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    const urls = await caches.match(reviewAssets[0]) ? assets.concat(reviewAssets) : assets;
+    await cache.addAll(urls.map(url => new Request(url, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
