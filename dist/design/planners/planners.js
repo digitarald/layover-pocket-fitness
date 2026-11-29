@@ -30,7 +30,7 @@
   }
 
   function moveNames() {
-    return list().map(key=>chosen(key)[0]);
+    return list().map(key=>chosen(key).title);
   }
 
   function details() {
@@ -60,7 +60,7 @@
 
   function timelineData() {
     const stretching = current() === stretchRoutine;
-    const labels = stretching ? list().map(key=>chosen(key)[0]) : ['Warm-up','Work','Setup & rest','Cooldown'];
+    const labels = stretching ? list().map(key=>chosen(key).title) : ['Warm-up','Work','Setup & rest','Cooldown'];
     const totals = Array(labels.length).fill(0);
     const spans = [];
     const intervals = makePlan();

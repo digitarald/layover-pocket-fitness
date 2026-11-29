@@ -15,11 +15,11 @@ async function verify(page) {
             choices.clear();
             savedPress = null;
             if (easier) {
-              for (const key of Object.keys(moves)) choices.set(key, variations(key).length - 1);
-              savedPress = pressVariants.at(-1)[0];
+              for (const key of Object.keys(exercises).filter(key => !key.endsWith('-easy'))) choices.set(key, variations(key).length - 1);
+              savedPress = pressVariants.at(-1);
             }
             return makePlan().map(step => ({
-              ...step, artwork: !step.key || exerciseSketches.has(step.title)
+              ...step, artwork: !step.key || exerciseSketches.has(step.id)
             }));
           }, {routine, duration, floor, easier});
           assert.equal(steps.reduce((sum, step) => sum + step.sec, 0), [600,900,1200,1800][duration]);
@@ -67,6 +67,19 @@ async function main() {
       page.on('pageerror', error => errors.push(error.message));
       await page.goto('http://127.0.0.1:' + server.address().port);
       await verify(page);
+      await page.evaluate(() => localStorage.setItem('layover:fullBodyPress', 'Kneeling tempo push-up'));
+      await page.reload();
+      assert.equal(await page.evaluate(() => chosen('push').title), 'Kneeling tempo push-up');
+      const identity = await page.evaluate(() => {
+        r = 2; d = 0;
+        exercises.hinge.title = 'Renamed exercise';
+        exercises.hinge.target = 'Four to six on both sides';
+        choices.set('bridge', 1);
+        const steps = makePlan();
+        const hinge = steps.find(step => step.key === 'hinge');
+        return [exerciseSketches.has(hinge.id), hinge.splitSide, steps.find(step => step.key === 'bridge').splitSide];
+      });
+      assert.deepEqual(identity, [true, true, false]);
       assert.deepEqual(errors, []);
       console.log('Workout checks passed');
     } finally { await browser.close(); }
