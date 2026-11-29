@@ -61,6 +61,18 @@ function home() {
   const minutes = durations[d];
   const routine = current();
   $('durationClock').textContent = minutes + ':00';
+  // An already-open planner can still have the previous offline shell.
+  const sketch = $('plannerSketch');
+  const artwork = artPath(routine);
+  if (sketch && sketch.getAttribute('src') !== artwork) {
+    const changingRoutine = sketch.hasAttribute('src');
+    sketch.src = artwork;
+    if (changingRoutine && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sketch.animate?.([{opacity:.5, transform:'translateY(3px)'}, {opacity:1, transform:'none'}],
+        {duration:180, easing:'ease-out'});
+    }
+  }
+  if ($('routineDescription')) $('routineDescription').textContent = routine.desc;
   $('minuteScale').innerHTML = Array.from({length:30}, (_, i) =>
     '<i class="' + (i < minutes ? 'chosen ' : '') + ((i+1)%5 === 0 ? 'major' : '') + '"></i>'
   ).join('');
@@ -69,26 +81,41 @@ function home() {
   ).join('');
   $('cards').innerHTML = options.map((option, i) =>
     '<button class="routine-row" data-r="' + i + '" aria-pressed="' + (i === r) + '">' +
-    '<img src="' + artPath(option) + '" alt="" width="80" height="56"><span>' + option.name + '</span>' +
+    '<img src="' + artPath(option) + '" alt="" width="80" height="56"><span class="routine-copy"><strong>' +
+    option.name + '</strong><small>' + option.desc + '</small></span>' +
     '<span class="routine-check" aria-hidden="true">' + (i === r ? icon('check') : '') + '</span></button>'
   ).join('');
-  $('routineDescription').textContent = routine.desc;
   $('sessionName').textContent = routine.name;
   const structure = routine === stretchRoutine ? stretches.length + ' stretches · ' + stretchRounds[d] + ' passes'
     : list().length + ' moves · ' + rounds[d] + ' rounds';
   $('sessionDetails').textContent = minutes + ' min · ' + structure;
 }
-function show(title,content){$('dialogContent').innerHTML='<div class="top"><div class="eyebrow">'+title+'</div><button class="close" data-act="exit" aria-label="Close">'+icon('x')+'</button></div>'+content;if(!$('modal').open)$('modal').showModal()}
+function show(content) {
+  $('dialogContent').innerHTML = '<button class="close" data-act="exit" aria-label="Close">' + icon('x') + '</button>' + content;
+  $('dialogContent').querySelector('h2').id = 'dialogHeading';
+  if (!$('modal').open) $('modal').showModal();
+}
 function row(a,b){return '<div class="row"><span>'+a+'</span><small>'+b+'</small></div>'}
-function preview(){view="preview";
- const sketch = '<img class="brief-sketch" src="' + artPath(current()) + '" alt="" width="104" height="73">';
-
- if (current() === stretchRoutine) {
-   show('SESSION BRIEF', sketch + '<h2>Stretches</h2><p>' + durations[d] + ' minutes · ' + stretchRounds[d] + ' passes</p><p>Move slowly into a comfortable stretch and breathe easily. Each 30-second interval includes time to change sides or get into position.</p>' + stretches.map(move => row(move.name, '30 sec each side')).join('') + '<button class="primary" data-act="start">Start session</button>');
-   return;
- }
- show('SESSION BRIEF',sketch + '<h2>'+current().name+'</h2><p>'+durations[d]+' minutes · Bodyweight</p>'+row('Dynamic warm-up',warm[d]+' min')+'<h3>'+rounds[d]+' rounds</h3><p class="muted">40 seconds per move, then 20 seconds to recover. Finish your reps early and use the remaining time to rest.</p>'+list().map(k=>row(moves[k][0],moves[k][1])).join('')+row('Easy cooldown',(d===0?2:1)+' min')+'<button class="primary" data-act="start">Start session</button>')}
-function guide(){view="guide";show('FIELD GUIDE','<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p></div>')}
+function preview() {
+  view = 'preview';
+  const routine = current();
+  const stretching = routine === stretchRoutine;
+  const details = stretching ? stretchRounds[d] + ' passes' : 'Bodyweight';
+  const heading = '<div class="brief-heading"><div><h2>' + routine.name + '</h2><p>' +
+    durations[d] + ' minutes · ' + details + '</p></div><img class="brief-sketch" src="' +
+    artPath(routine) + '" alt="" width="120" height="84"></div>';
+  const startButton = '<button class="primary brief-start" data-act="start">' + icon('play') + ' Start session</button>';
+  if (stretching) {
+    show(heading + '<p>Move slowly into a comfortable stretch and breathe easily. Each 30-second interval includes time to change sides or get into position.</p>' +
+      stretches.map(move => row(move.name, '30 sec each side')).join('') + startButton);
+    return;
+  }
+  show(heading + row('Dynamic warm-up', warm[d] + ' min') + '<h3>' + rounds[d] + ' rounds</h3>' +
+    '<p class="muted">40 seconds per move, then 20 seconds to recover. Finish your reps early and use the remaining time to rest.</p>' +
+    list().map(k => row(moves[k][0], moves[k][1])).join('') +
+    row('Easy cooldown', (d === 0 ? 2 : 1) + ' min') + startButton);
+}
+function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p></div>')}
 function makePlan(){
  if (current() === stretchRoutine) {
    const intervals = [];
@@ -202,7 +229,7 @@ function complete() {
   $('stagePause').focus();
 }
 function tick(){if(paused!==null||view!=='run')return;let old=pos;while(Date.now()>=deadline){if(++pos===plan.length){complete();return}deadline+=plan[pos].sec*1000}if(old!==pos)renderRun();else paint()}
-function exitModal(){if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';show('SESSION PAUSED','<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
+function exitModal(){if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';show('<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
 function end(){
  const wasSession = !$('sessionStage').hidden;
  clearInterval(job);
