@@ -10,7 +10,7 @@ People who already want to move but lose their routine on the road. On a travel 
 
 Pick 10, 15, 20, or 30 minutes. Choose full-body strength, upper body, legs and core, or stretches. Preview the moves or start immediately. The timer tells you what to do, how long to do it, and what comes next. Each strength session includes a warm-up, work intervals, recovery, and a cooldown.
 
-That same evening, choose Stretches for a quieter session before bed. Five guided stretches alternate sides. The same routine also works as a post-workout cooldown.
+That same evening, choose Stretches for a quieter session before bed. Longer sessions add stretches for more areas of the body. Each sequence has two passes and guides both sides where appropriate. The same routine also works as a post-workout cooldown.
 
 ## Why travelers would keep it
 

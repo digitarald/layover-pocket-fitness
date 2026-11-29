@@ -124,3 +124,5 @@ dialog .move-row small { max-width:15ch; }
 .variation small { color:var(--sienna); }
 .variation-cue { grid-column:1/-1; font-size:.94rem; line-height:1.4; }
 @media (hover:hover) { .variation:hover, .move-row:hover { background:var(--wash); } }
+
+.pair-heading { margin:1.15rem 0 .35rem; color:var(--muted-ink); font:600 .85rem/1.3 Arial,sans-serif; }

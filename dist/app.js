@@ -30,9 +30,28 @@ const moves={
  shoulderStretch:["Cross-body shoulder stretch", "30 sec each side", "Bring the stretching arm across your chest. Support it above the elbow with your other arm and let the shoulder drop."],
  sideReach:["Seated side reach", "30 sec each side", "Sit comfortably. Rest one hand beside you and reach the stretching arm overhead, leaning gently toward the planted hand."],
  figureFour:["Reclined figure four", "30 sec each side", "Lie on your back with knees bent. Cross the stretching ankle over the opposite thigh. If comfortable, draw that thigh toward you."],
- kneeChest:["Knee to chest", "30 sec each side", "Lie on your back with both knees bent. Draw the stretching knee gently toward your chest while the other foot rests on the floor."]
+ kneeChest:["Knee to chest", "30 sec each side", "Lie on your back with both knees bent. Draw the stretching knee gently toward your chest while the other foot rests on the floor."],
+ chestStretch:["Wall chest stretch", "30 sec each side", "Place one forearm on a wall with the elbow below shoulder height. Slowly turn your chest away."],
+ hamstringStretch:["Reclined hamstring stretch", "30 sec each side", "Lie on your back and hold behind one thigh. Slowly straighten that knee until you feel a gentle stretch."],
+ butterfly:["Reclined butterfly", "30 sec", "Lie on your back, bring the soles of your feet together and let your knees open comfortably."],
+ hipFlexor:["Half-kneeling hip stretch", "30 sec each side", "Kneel on the stretching knee with the other foot in front. Gently tuck your pelvis and shift forward a little."],
+ openBook:["Open-book rotation", "30 sec each side", "Lie on the side opposite the stretching arm with knees bent and stacked. Open that arm toward the floor behind you, following it with your eyes."],
+ childPose:["Child’s pose", "30 sec", "From hands and knees, ease your hips toward your heels and reach your hands forward. Breathe comfortably."],
+ quadStretch:["Standing quad stretch", "30 sec each side", "Steady yourself against a wall. Bend the stretching knee and gently hold the ankle behind you, keeping your knees close."],
+ tricepsStretch:["Overhead triceps stretch", "30 sec each side", "Raise the stretching arm and bend the elbow so your hand falls behind your head. Steady the upper arm with your other hand."],
+ forearmStretch:["Forearm stretch", "30 sec each side", "Reach the stretching arm forward, palm up. With your other hand, gently guide the fingers down."],
+ innerThigh:["Standing inner-thigh stretch", "30 sec each side", "Stand wide with toes forward. Keep the stretching leg straight and bend the opposite knee, shifting your hips toward it."],
+ neckStretch:["Seated neck side bend", "30 sec each side", "Sit tall and let your ear tip away from the stretching shoulder. Keep both shoulders relaxed."],
+ curl:["Self-resisted curl", "6–8 each side", "Place one hand over the opposite wrist. Bend the working elbow against gentle hand pressure, then lower. Switch halfway."],
+ wallSlide:["Forearm wall slide", "6–10 reps", "Face a wall with forearms resting against it. Slide them up as far as comfortable, then slowly return."],
+ scapPush:["Shoulder blade push-up", "8–12 reps", "Start in a high plank. With elbows straight, let your shoulder blades move gently together, then press the floor away."],
+ tricepsPress:["Self-resisted triceps press", "6–8 each side", "Keep the working elbow by your ribs. Straighten that arm as the other hand gently resists at the wrist. Switch halfway."],
+ shoulderTap:["Plank shoulder tap", "4–6 each side", "From a high plank with feet apart, lift one hand and tap the opposite shoulder. Keep your hips level and alternate."],
+ lateralLunge:["Lateral lunge", "4–6 each side", "Step sideways, send your hips back and bend the stepping knee. Push through that foot to return. Alternate sides."],
+ sideLift:["Side-lying leg lift", "6–10 each side", "Lie on your side with hips stacked. Lift the top leg a short distance, then lower slowly. Switch halfway."],
+ toeRaise:["Standing toe raise", "8–12 reps", "Rest fingertips on a wall for balance. Keep your heels planted, lift the fronts of both feet and slowly lower."]
 };
-const stretches = ["calfStretch", "shoulderStretch", "sideReach", "figureFour", "kneeChest"];
+const bilateralStretches = new Set(["butterfly", "childPose"]);
 const easierMoves = {
   push: ["Kneeling tempo push-up", moves.push[1], "Lower your knees. Keep a straight line from knees to head and take two counts to lower."],
   row: ["Lighter self-resisted row", moves.row[1], "Ease the pressure from your opposite hand as you draw your elbow back. Switch halfway."],
@@ -52,6 +71,25 @@ const easierMoves = {
   split: ["Supported split squat", moves.split[1], "Use fingertips on a wall for balance. Keep a staggered stance and lower as far as comfortable. Switch halfway."],
   calf: ["Two-foot calf raise", "8–12 reps", "Rise onto the balls of both feet together. Pause and lower both heels. Each rise counts once."],
   kneeTuck: ["Single-leg seated tuck", "8–12 total", "Sit with hands behind your hips. Keep one foot down as you extend and draw in the other leg. Alternate and count each tuck."],
+  chestStretch: ["Small wall chest stretch", moves.chestStretch[1], "Keep your elbow low. Turn only a little away from the wall."],
+  hamstringStretch: ["Bent-knee hamstring stretch", moves.hamstringStretch[1], "Support the thigh with both hands and keep a generous bend in the knee."],
+  butterfly: ["Narrow butterfly", moves.butterfly[1], "Bring your feet farther from your hips and let your knees open a little."],
+  hipFlexor: ["Standing hip stretch", moves.hipFlexor[1], "Take a short split stance with the stretching leg behind. Stay tall and gently tuck your pelvis."],
+  openBook: ["Small open book", moves.openBook[1], "Start on your side with knees stacked. Rest the top hand on your chest and turn just a little."],
+  childPose: ["Wall lat stretch", moves.childPose[1], "Rest both hands on a wall. Step back and hinge slightly, letting your chest lower between your arms."],
+  quadStretch: ["Supported knee bend", moves.quadStretch[1], "Hold the wall and slowly bend the stretching knee, bringing the heel toward your seat within a comfortable range."],
+  tricepsStretch: ["Gentle bent-arm reach", moves.tricepsStretch[1], "Lift your upper arm only as far as comfortable, bend the elbow and leave the other hand relaxed."],
+  forearmStretch: ["Gentle wrist extension", moves.forearmStretch[1], "Reach forward with a soft elbow and turn your palm up. Let the wrist extend slightly on its own."],
+  innerThigh: ["Shallow side shift", moves.innerThigh[1], "Take a smaller stance and shift your weight just a little away from the stretching leg."],
+  neckStretch: ["Small neck tilt", moves.neckStretch[1], "Sit comfortably. Tip your head only slightly away from the stretching shoulder."],
+  curl: ["Light resisted curl", moves.curl[1], "Use only light pressure from the other hand as you curl and lower. Switch halfway."],
+  wallSlide: ["Short wall slide", moves.wallSlide[1], "Keep the forearms against the wall and slide them up only a short distance."],
+  scapPush: ["Wall shoulder blade push-up", moves.scapPush[1], "Place hands on a wall. Keep elbows straight and gently move your chest toward and away from the wall."],
+  tricepsPress: ["Light triceps press", moves.tricepsPress[1], "Use only light pressure from your opposite hand as the working elbow straightens. Switch halfway."],
+  shoulderTap: ["Kneeling shoulder tap", moves.shoulderTap[1], "Start on hands and knees. Keep your trunk steady as you tap the opposite shoulder and alternate."],
+  lateralLunge: ["Shallow lateral lunge", moves.lateralLunge[1], "Take a shorter step to the side and use a small knee bend before standing. Alternate sides."],
+  sideLift: ["Bent-knee clamshell", moves.sideLift[1], "Lie on your side with knees bent and feet together. Open the top knee without rolling back. Switch halfway."],
+  toeRaise: ["Small toe raise", moves.toeRaise[1], "Hold the wall and lift your toes just a little. Lower with both heels still on the floor."],
   walkout: ["Short bridge walkout", "3–5 reps", "Lift your hips. Walk each heel one small step out and one step back. Keep your hips level."],
   calfStretch: ["Short-stance calf stretch", moves.calfStretch[1], "Step the back foot closer to the wall. Keep that heel on the floor and ease forward."],
   shoulderStretch: ["Light cross-body stretch", moves.shoulderStretch[1], "Support the upper arm lightly. Bring it a shorter distance across your chest."],
@@ -75,30 +113,38 @@ function variations(key) {
 function chosen(key) {
   return variations(key)[choices.get(key) || 0];
 }
-const stretchRounds = [2, 3, 4, 6];
-const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", art:"stretches"};
+const stretchPasses = 2;
+const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", art:"stretches", sets:[
+   ["calfStretch", "shoulderStretch", "sideReach", "figureFour", "kneeChest"],
+   ["calfStretch", "shoulderStretch", "chestStretch", "sideReach", "hamstringStretch", "figureFour", "kneeChest", "butterfly"],
+   ["calfStretch", "shoulderStretch", "chestStretch", "hipFlexor", "childPose", "sideReach", "openBook", "hamstringStretch", "figureFour", "kneeChest", "butterfly"],
+   ["calfStretch", "quadStretch", "innerThigh", "chestStretch", "shoulderStretch", "tricepsStretch", "forearmStretch", "hipFlexor", "childPose", "neckStretch", "sideReach", "openBook", "hamstringStretch", "figureFour", "kneeChest", "butterfly"]
+ ]};
 const options=[
  {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",art:"full-body",sets:[
-   ["squat","push","row"],
-   ["lungeDrive","push","row","climber"],
-   ["squat","push","row","reachThrough"],
-   ["split","push","row","plankLift","hinge","climber"]
+   ["squat", "push", "row", "reverseCrunch"],
+   ["squat", "push", "lungeDrive", "row", "climber", "reverseCrunch"],
+   ["squat", "push", "hinge", "row", "lungeDrive", "reachThrough", "climber", "reverseCrunch"],
+   ["squat", "push", "hinge", "row", "lungeDrive", "reachThrough", "swimmer", "split", "plankLift", "bridge", "climber", "reverseCrunch"]
  ]},
  {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",art:"upper-body",sets:[
-   ["push","row","swimmer"],
-   ["push","row","pike","swimmer"],
-   ["pike","row","push","overheadSweep"],
-   ["push","row","pike","swimmer","bicycle","side"]
+   ["push", "row", "swimmer", "bicycle"],
+   ["push", "row", "pike", "bicycle", "swimmer", "side"],
+   ["push", "row", "pike", "bicycle", "swimmer", "curl", "side", "overheadSweep"],
+   ["push", "row", "side", "curl", "swimmer", "bicycle", "pike", "tricepsPress", "scapPush", "wallSlide", "shoulderTap", "overheadSweep"]
  ]},
  {name:"Ground Control",desc:"Single-leg strength and a steady core.",art:"legs-core",sets:[
-   ["split","bridge","side"],
-   ["lungeDrive","hinge","bridge","reverseCrunch"],
-   ["split","bridge","halfSquat","reachThrough"],
-   ["lungeDrive","hinge","walkout","reverseCrunch","calf","kneeTuck"]
+   ["hinge", "reverseCrunch", "bridge", "calf"],
+   ["hinge", "calf", "lungeDrive", "reverseCrunch", "bridge", "kneeTuck"],
+   ["halfSquat", "reachThrough", "hinge", "calf", "lungeDrive", "reverseCrunch", "bridge", "kneeTuck"],
+   ["halfSquat", "reachThrough", "hinge", "calf", "lungeDrive", "reverseCrunch", "bridge", "toeRaise", "lateralLunge", "kneeTuck", "walkout", "sideLift"]
  ]},
  stretchRoutine
 ];
-const durations=[10,15,20,30], warm=[2,2,3,5], rounds=[2,3,4,4];
+const durations = [10, 15, 20, 30];
+const rounds = 2;
+const warmSeconds = [90, 120, 180, 240];
+const cooldownSeconds = [60, 90, 90, 150];
 let d=1,r=0,plan=[],pos=0,deadline=0,paused=null,job=null,view="home";
 const current=()=>options[r],list=()=>current().sets[d];
 function artPath(routine) {
@@ -134,8 +180,8 @@ function home() {
     '<span class="routine-check" aria-hidden="true">' + (i === r ? icon('check') : '') + '</span></button>'
   ).join('');
   $('sessionName').textContent = routine.name;
-  const structure = routine === stretchRoutine ? stretches.length + ' stretches · ' + stretchRounds[d] + ' passes'
-    : list().length + ' moves · ' + rounds[d] + ' rounds';
+  const structure = routine === stretchRoutine ? list().length + ' stretches · ' + stretchPasses + ' passes'
+    : list().length + ' moves · ' + rounds + ' rounds';
   $('sessionDetails').textContent = minutes + ' min · ' + structure;
 }
 function show(content) {
@@ -162,7 +208,7 @@ function editMove(key) {
     '<span class="variation-name">' + title + '</span><span class="routine-check">' +
     (index === selected ? icon('check') : '') + '</span><small>' + target + '</small><span class="variation-cue">' + cue + '</span></button>'
   ).join('');
-  show('<h2 class="adjust-title">' + (stretches.includes(key) ? 'Gentler option' : 'Modify move') + '</h2>' + buttons);
+  show('<h2 class="adjust-title">' + (current() === stretchRoutine ? 'Gentler option' : 'Modify move') + '</h2>' + buttons);
   $('modal').querySelector('[aria-pressed=true]').focus();
 }
 function closeEditor(index) {
@@ -187,28 +233,28 @@ function closeEditor(index) {
   }
   view = 'run';
   renderRun();
-  $(plan[pos].phase === 'Recovery' ? 'modifyNext' : 'modifyCurrent').focus();
+  $(plan[pos].key ? 'modifyCurrent' : 'modifyNext').focus();
 }
 function preview() {
   view = 'preview';
   const routine = current();
   const stretching = routine === stretchRoutine;
-  const details = stretching ? stretchRounds[d] + ' passes' : 'Bodyweight';
+  const details = stretching ? stretchPasses + ' passes' : 'Bodyweight';
   const heading = '<div class="brief-heading"><div><h2>' + routine.name + '</h2><p>' +
     durations[d] + ' minutes · ' + details + '</p></div><img class="brief-sketch" src="' +
     artPath(routine) + '" alt="" width="120" height="84"></div>';
   const startButton = '<button class="primary brief-start" data-act="start">' + icon('play') + ' Start session</button>';
   if (stretching) {
-    show(heading + '<p>Move slowly into a comfortable stretch and breathe easily. Each 30-second interval includes time to change sides or get into position.</p>' +
-      stretches.map(key => moveRow(key)).join('') + startButton);
+    show(heading + '<p>Move slowly into a comfortable stretch and breathe easily. Each interval includes 30 seconds to settle into position and stretch. Follow the side shown when a move alternates.</p>' +
+      list().map(key => moveRow(key)).join('') + startButton);
     return;
   }
-  show(heading + '<details class="warm-brief"><summary>Dynamic warm-up <small>' + warm[d] + ' min</small></summary>' + moveRow('march') + moveRow('sweep') + '</details>' + '<h3>' + rounds[d] + ' rounds</h3>' +
-    '<p class="muted">40 seconds per move, then 20 seconds to recover. Finish your reps early and use the remaining time to rest.</p>' +
-    list().map(key => moveRow(key)).join('') +
-    moveRow('walk', (d === 0 ? 2 : 1) + ' min') + startButton);
+  show(heading + '<details class="warm-brief"><summary>Dynamic warm-up <small>' + fmt(warmSeconds[d]) + '</small></summary>' + moveRow('march') + moveRow('sweep') + '</details>' + '<h3>' + rounds + ' rounds</h3>' +
+    '<p class="muted">Work for up to 40 seconds per move. Take 10 seconds to change position and 30 seconds to rest between pairs. Pause for more time whenever you need it.</p>' +
+    list().map((key, index) => (index % 2 === 0 ? '<h4 class="pair-heading">Pair ' + (index / 2 + 1) + '</h4>' : '') + moveRow(key)).join('') +
+    moveRow('walk', fmt(cooldownSeconds[d])) + startButton);
 }
-function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p></div>')}
+function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p></div>')}
 function makePlan() {
   const steps = [];
   function add(key, phase, sec, side) {
@@ -216,24 +262,29 @@ function makePlan() {
     steps.push({key, title, target:side || target, cue, phase, sec});
   }
   if (current() === stretchRoutine) {
-    for (let pass = 1; pass <= stretchRounds[d]; pass++) {
-      for (const key of stretches) {
-        for (const side of ['Left side', 'Right side']) add(key, 'Stretch pass ' + pass + ' of ' + stretchRounds[d], 30, side);
+    for (let pass = 1; pass <= stretchPasses; pass++) {
+      for (const key of list()) {
+        const sides = bilateralStretches.has(key) ? ['Easy breathing'] : ['Left side', 'Right side'];
+        for (const side of sides) add(key, 'Stretch pass ' + pass + ' of ' + stretchPasses, 30, side);
       }
     }
     return steps;
   }
-  for (let minute = 0; minute < warm[d]; minute++) {
-    add('march', 'Dynamic warm-up', 30);
-    add('sweep', 'Dynamic warm-up', 30);
+  for (let elapsed = 0; elapsed < warmSeconds[d]; elapsed += 30) {
+    add(elapsed % 60 === 0 ? 'march' : 'sweep', 'Dynamic warm-up', 30);
   }
-  for (let round = 1; round <= rounds[d]; round++) {
-    for (const key of list()) {
-      add(key, 'Round ' + round + ' of ' + rounds[d], 40);
-      steps.push({title:'Recover', target:'20 seconds', cue:'Breathe easily.', phase:'Recovery', sec:20});
+  const circuit = list();
+  for (let round = 1; round <= rounds; round++) {
+    for (const [index, key] of circuit.entries()) {
+      add(key, 'Round ' + round + ' of ' + rounds, 40);
+      if (round === rounds && index === circuit.length - 1) break;
+      const blockEnd = (index + 1) % 2 === 0;
+      steps.push(blockEnd
+        ? {title:'Rest', phase:'Recovery', sec:30, cue:'Let your breathing settle. Pause for longer if you need it.'}
+        : {title:'Get ready', phase:'Transition', sec:10, cue:'Get into position for the next move.'});
     }
   }
-  add('walk', 'Cooldown', d === 0 ? 120 : 60);
+  add('walk', 'Cooldown', cooldownSeconds[d]);
   return steps;
 }
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -279,19 +330,18 @@ function start() {
 function renderRun() {
   const step = plan[pos];
   const next = plan[pos + 1];
-  const preparing = step.phase === 'Recovery' && next;
+  const preparing = !step.key && next;
   $('sessionStage').classList.toggle('resting', Boolean(preparing));
   $('stagePhase').textContent = paused === null ? step.phase : 'Paused · ' + step.phase;
-  $('stageTitle').textContent = preparing ? 'Rest' : step.title;
+  $('stageTitle').textContent = step.title;
   showTarget(preparing ? '' : step.target);
-  $('cueText').textContent = preparing ? 'Breathe easily until the timer ends.' : step.cue;
+  $('cueText').textContent = step.cue;
   $('modifyCurrent').hidden = Boolean(preparing);
   $('modifyCurrent').textContent = current() === stretchRoutine ? 'Gentler option' : 'Modify';
   $('modifyNext').hidden = !preparing;
-  $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? 'Recovery remaining' : 'Interval remaining';
+  $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? step.phase + ' remaining' : 'Interval remaining';
   $('stagePause').innerHTML = paused === null ? icon('pause') + ' Pause' : icon('play') + ' Resume';
   let nextName = next?.title;
-  if (next?.phase === 'Recovery') nextName = 'Rest';
   if (next?.title === step.title) nextName = next.target;
   const nextLabel = next ? 'Up next · ' + nextName : 'Final interval';
   $('stageNext').textContent = nextLabel;

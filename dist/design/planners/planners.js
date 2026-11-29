@@ -30,11 +30,11 @@
   }
 
   function moveNames() {
-    return current() === stretchRoutine ? stretches.map(key=>chosen(key)[0]) : list().map(key=>chosen(key)[0]);
+    return list().map(key=>chosen(key)[0]);
   }
 
   function details() {
-    return current() === stretchRoutine ? stretches.length+' stretches · '+stretchRounds[d]+' passes' : list().length+' moves · '+rounds[d]+' rounds';
+    return current() === stretchRoutine ? list().length+' stretches · '+stretchPasses+' passes' : list().length+' moves · '+rounds+' rounds';
   }
 
   function startButton() {
@@ -60,7 +60,7 @@
 
   function timelineData() {
     const stretching = current() === stretchRoutine;
-    const labels = stretching ? stretches.map(key=>chosen(key)[0]) : ['Warm-up','Work','Recovery','Cooldown'];
+    const labels = stretching ? list().map(key=>chosen(key)[0]) : ['Warm-up','Work','Setup & rest','Cooldown'];
     const totals = Array(labels.length).fill(0);
     const spans = [];
     const intervals = makePlan();
@@ -68,7 +68,7 @@
       let group;
       if (stretching) group = labels.indexOf(step.title);
       else if (step.phase === 'Dynamic warm-up') group = 0;
-      else if (step.phase === 'Recovery') group = 2;
+      else if (!step.key) group = 2;
       else if (step.phase === 'Cooldown') group = 3;
       else group = 1;
       totals[group] += step.sec;
@@ -81,8 +81,8 @@
 
   function timeline() {
     const {labels,totals,spans} = timelineData();
-    const bars = spans.map(({group,seconds})=>'<i class="tone-'+group+'" data-band="'+group+'" style="flex-grow:'+seconds+'"></i>').join('');
-    const legend = labels.map((label,i)=>'<button data-phase="'+i+'" aria-pressed="'+(highlighted===i)+'"><i class="swatch tone-'+i+'" aria-hidden="true"></i><span>'+label+'</span><strong>'+fmt(totals[i])+'</strong></button>').join('');
+    const bars = spans.map(({group,seconds})=>'<i class="tone-'+(group%5)+'" data-band="'+group+'" style="flex-grow:'+seconds+'"></i>').join('');
+    const legend = labels.map((label,i)=>'<button data-phase="'+i+'" aria-pressed="'+(highlighted===i)+'"><i class="swatch tone-'+(i%5)+'" aria-hidden="true"></i><span>'+label+'</span><strong>'+fmt(totals[i])+'</strong></button>').join('');
     return '<div class="timeline-intro"><h1>Your <em>'+durations[d]+' minutes.</em></h1>'+durationPicker()+'</div><div class="timeline-grid"><section class="plan-plot"><h2>'+current().name+'</h2><p>'+details()+'</p>'+
       '<div class="plot" aria-hidden="true">'+bars+'</div><div class="axis"><span>0:00</span><span>'+fmt(durations[d]*30)+'</span><span>'+durations[d]+':00</span></div>'+
       '<div class="legend" role="group" aria-label="Highlight a section in the timeline">'+legend+'</div></section>'+
