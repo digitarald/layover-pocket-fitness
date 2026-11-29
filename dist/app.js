@@ -202,6 +202,7 @@ function editMove(key) {
   if (running) paused = Math.max(0, deadline - Date.now());
   editing = {key, from, running};
   view = 'modify';
+  syncScreenLock();
   const selected = choices.get(key) || 0;
   const buttons = variations(key).map(([title, target, cue], index) =>
     '<button class="variation" aria-pressed="' + (index === selected) + '" data-variation="' + index + '">' +
@@ -254,7 +255,30 @@ function preview() {
     list().map((key, index) => (index % 2 === 0 ? '<h4 class="pair-heading">Pair ' + (index / 2 + 1) + '</h4>' : '') + moveRow(key)).join('') +
     moveRow('walk', fmt(cooldownSeconds[d])) + startButton);
 }
-function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p></div>')}
+const zoomPreference = 'layover:touchZoom';
+let touchZoom = false;
+try { touchZoom = localStorage.getItem(zoomPreference) === 'on'; } catch { /* Storage is optional. */ }
+function applyTouchZoom() {
+  document.documentElement.classList.toggle('fixed-touch-scale', !touchZoom);
+  document.querySelector('meta[name="viewport"]').content = 'width=device-width,initial-scale=1,viewport-fit=cover' +
+    (touchZoom ? '' : ',maximum-scale=1,user-scalable=no');
+}
+applyTouchZoom();
+document.addEventListener('change', event => {
+  if (event.target.id !== 'allowTouchZoom') return;
+  touchZoom = event.target.checked;
+  applyTouchZoom();
+  try { localStorage.setItem(zoomPreference, touchZoom ? 'on' : 'off'); } catch { /* Keep the setting for this visit. */ }
+});
+
+function deviceSettings() {
+  return '<h3>On this device</h3><label class="zoom-setting"><input type="checkbox" id="allowTouchZoom"' +
+    (touchZoom ? ' checked' : '') + '> Allow touch zoom</label>' +
+    '<p>Use your browser’s install or Add to Home Screen action to open Layover as an app.</p>' +
+    '<p id="offlineStatus" role="status">' + (navigator.serviceWorker?.controller ?
+      'Ready for offline workouts.' : 'Open online once to prepare offline workouts.') + '</p>';
+}
+function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p>' + deviceSettings() + '</div>')}
 function makePlan() {
   const steps = [];
   function add(key, phase, sec, side) {
@@ -304,6 +328,33 @@ function showTarget(target) {
   detail.textContent = parts[2];
   element.replaceChildren(parts[1], detail);
 }
+let screenLock = null;
+let requestingLock = false;
+function needsScreenLock() {
+  return view === 'run' && paused === null && document.visibilityState === 'visible';
+}
+async function syncScreenLock() {
+  if (!navigator.wakeLock) return;
+  if (!needsScreenLock()) {
+    const previous = screenLock;
+    screenLock = null;
+    if (previous) await previous.release().catch(() => {});
+    return;
+  }
+  if (requestingLock || (screenLock && !screenLock.released)) return;
+  requestingLock = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (needsScreenLock()) screenLock = lock;
+    else await lock.release();
+  } catch { /* The timer also works when the device declines a wake lock. */ }
+  finally { requestingLock = false; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') tick();
+  syncScreenLock();
+});
+
 function start() {
   clearInterval(job);
   if ($('modal').open) $('modal').close();
@@ -328,6 +379,7 @@ function start() {
   job = setInterval(tick, 200);
 }
 function renderRun() {
+  syncScreenLock();
   const step = plan[pos];
   const next = plan[pos + 1];
   const preparing = !step.key && next;
@@ -377,6 +429,7 @@ function paint() {
 function complete() {
   clearInterval(job);
   view = 'done';
+  syncScreenLock();
   $('sessionStage').classList.add('finished');
   $('stagePhase').textContent = 'Session complete';
   $('stageTitle').textContent = 'Nicely done.';
@@ -394,12 +447,13 @@ function complete() {
   $('stagePause').focus();
 }
 function tick(){if(paused!==null||view!=='run')return;let old=pos;while(Date.now()>=deadline){if(++pos===plan.length){complete();return}deadline+=plan[pos].sec*1000}if(old!==pos)renderRun();else paint()}
-function exitModal(){if(editing){closeEditor();return}if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';show('<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
+function exitModal(){if(editing){closeEditor();return}if(view==='run'){if(paused===null)paused=Math.max(0,deadline-Date.now());view='confirm';syncScreenLock();show('<h2>End this session?</h2><p>You can resume from this interval.</p><div class="runneractions"><button class="primary" data-act="resume">Resume session</button><button class="secondary" data-act="end">End session</button></div>');return}if(view==='confirm'){resume();return}end()}
 function end(){
  const wasSession = !$('sessionStage').hidden;
  if (wasSession) choices.clear();
  clearInterval(job);
  view = 'home';
+ syncScreenLock();
   if (updatePending) {
     reloadPlanner();
     return;
@@ -450,6 +504,7 @@ if ('serviceWorker' in navigator) {
   const workers = navigator.serviceWorker;
   let controller = workers.controller;
   workers.addEventListener('controllerchange', () => {
+    if (workers.controller && $('offlineStatus')) $('offlineStatus').textContent = 'Ready for offline workouts.';
     const previous = controller;
     controller = workers.controller;
     if (!previous || !controller || controller === previous || updatePending) return;

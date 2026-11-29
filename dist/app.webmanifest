@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Layover — Travel workouts",
+  "short_name": "Layover",
+  "description": "Equipment-free strength and stretching sessions for travel.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#fbf7ee",
+  "background_color": "#fbf7ee",
+  "icons": [
+    {"src": "./icons/layover-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/layover-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

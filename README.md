@@ -4,9 +4,9 @@ Equipment-free strength and stretching sessions for travel. Choose a routine and
 
 [Open Layover](https://digitarald.github.io/layover-pocket-fitness/)
 
-## Offline use
+## Install and use offline
 
-Open the app once while connected and allow it to finish loading. After the service worker caches the app, reopen the same address offline to use the planner, field guide, and timer. External reference links require a connection.
+Use the browser’s Install app action, or Share → Add to Home Screen on iPhone. Open the app once while connected and allow it to finish loading. After the service worker caches the app, reopen the same address offline to use the planner, field guide, and timer. External reference links require a connection.
 
 ## Run locally
 
