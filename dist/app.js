@@ -38,7 +38,7 @@ const moves={
  walk:["Walk it out", "Easy breathing", "Walk slowly around the room. Let your breathing settle."],
  calfStretch:["Standing calf stretch", "30 sec each side", "Face a wall with your hands resting on it. Step the stretching leg back, point your toes forward and ease the heel down."],
  shoulderStretch:["Cross-body shoulder stretch", "30 sec each side", "Bring the stretching arm across your chest. Support it above the elbow with your other arm and let the shoulder drop."],
- sideReach:["Seated side reach", "30 sec each side", "Sit comfortably. Rest one hand beside you and reach the stretching arm overhead, leaning gently toward the planted hand."],
+ sideReach:["Standing side reach", "30 sec each side", "With both feet planted, raise the named arm and gently reach across as your weight shifts. Return to center and repeat slowly."],
  figureFour:["Reclined figure four", "30 sec each side", "Lie on your back with knees bent. Cross the stretching ankle over the opposite thigh. If comfortable, draw that thigh toward you."],
  kneeChest:["Knee to chest", "30 sec each side", "Lie on your back with both knees bent. Draw the stretching knee gently toward your chest while the other foot rests on the floor."],
  chestStretch:["Wall chest stretch", "30 sec each side", "Place one forearm on a wall with the elbow below shoulder height. Slowly turn your chest away."],
@@ -113,13 +113,21 @@ const easierMoves = {
   walkout: ["Short bridge walkout", "3–5 reps", "Lift your hips. Walk each heel one small step out and one step back. Keep your hips level."],
   calfStretch: ["Short-stance calf stretch", moves.calfStretch[1], "Step the back foot closer to the wall. Keep that heel on the floor and ease forward."],
   shoulderStretch: ["Light cross-body stretch", moves.shoulderStretch[1], "Support the upper arm lightly. Bring it a shorter distance across your chest."],
-  sideReach: ["Hands-on-hips side bend", moves.sideReach[1], "Sit comfortably. Rest the stretching arm on your hip and make a small bend toward the other side."],
+  sideReach: ["Small standing side reach", moves.sideReach[1], "Stand with feet comfortably apart. Lift the named arm only as far as feels easy, lean slightly away, then return to center."],
   figureFour: ["Grounded figure four", moves.figureFour[1], "Cross the stretching ankle over the opposite thigh. Let the supporting foot stay on the floor."],
   kneeChest: ["Supported knee to chest", moves.kneeChest[1], "Hold behind the thigh. Gently bring the knee only partway toward your chest."],
   march: ["Low march", moves.march[1], "March with low steps and let your arms swing below shoulder height."],
   sweep: ["Shallow hinge and squat", moves.sweep[1], "Alternate a small hinge and a shallow squat. Let your hands travel only to thigh height."],
   walk: ["Standing weight shifts", moves.walk[1], "Stand comfortably. Shift your weight gently from foot to foot and let your breathing settle."],
 };
+moves.rockBack = easierMoves.rotateRock;
+easierMoves.rockBack = ['Small kneeling rock-back', 'Move slowly', 'Kneel with the named foot in front. Keep that knee soft and shift your hips back just a little, then return.'];
+moves.standingHip = easierMoves.hipFlexor;
+easierMoves.standingHip = ['Short-stance hip stretch', 'Easy breathing', 'Use the wall for balance. Keep the named leg slightly behind you and gently tuck your pelvis.'];
+moves.ankleRock = ['Supported ankle rocks', 'Move slowly', 'Face a wall with the named foot in front. Gently glide that knee toward the wall and back, keeping the heel down.'];
+easierMoves.ankleRock = ['Small ankle rocks', 'Move slowly', 'Rest your hands on the wall. Shift your front knee forward a little, keeping the heel down, then ease back.'];
+moves.kneeSway = ['Bent-knee sways', '60 sec · alternate sides', 'Lie on your back with knees bent and feet planted. Let both knees drift gently to one side, return through center, then drift the other way. Keep your shoulders relaxed.'];
+easierMoves.kneeSway = ['Small knee sways', moves.kneeSway[1], 'Rest on your back with feet down. Let your knees tip just a little in each direction and breathe easily.'];
 const choices = new Map();
 const pressVariants = [moves.push, moves.inchworm, easierMoves.push, easierMoves.inchworm];
 let savedPress;
@@ -146,15 +154,15 @@ function chosen(key) {
   return variations(key)[selectedIndex(key)];
 }
 const stretchPasses = 2;
-const standingStretches = new Set(['calfStretch','shoulderStretch','chestStretch','quadStretch','innerThigh','tricepsStretch','forearmStretch']);
+const standingStretches = new Set(['sideReach','calfStretch','shoulderStretch','chestStretch','quadStretch','innerThigh','tricepsStretch','forearmStretch']);
 function stretchBlocks() {
   return [list().filter(key => standingStretches.has(key)), list().filter(key => !standingStretches.has(key))];
 }
 const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", art:"stretches", sets:[
-   ["calfStretch", "shoulderStretch", "sideReach", "figureFour", "kneeChest"],
-   ["calfStretch", "shoulderStretch", "chestStretch", "sideReach", "hamstringStretch", "figureFour", "kneeChest", "butterfly"],
-   ["calfStretch", "shoulderStretch", "chestStretch", "hipFlexor", "childPose", "sideReach", "openBook", "hamstringStretch", "figureFour", "kneeChest", "butterfly"],
-   ["calfStretch", "quadStretch", "innerThigh", "chestStretch", "shoulderStretch", "tricepsStretch", "forearmStretch", "hipFlexor", "childPose", "neckStretch", "sideReach", "openBook", "hamstringStretch", "figureFour", "kneeChest", "butterfly"]
+   ["calfStretch", "shoulderStretch", "sideReach", "hipFlexor", "figureFour"],
+   ["calfStretch", "shoulderStretch", "chestStretch", "sideReach", "hipFlexor", "hamstringStretch", "figureFour", "butterfly"],
+   ["calfStretch", "shoulderStretch", "chestStretch", "hipFlexor", "childPose", "sideReach", "openBook", "hamstringStretch", "figureFour", "butterfly", "kneeSway"],
+   ["calfStretch", "quadStretch", "innerThigh", "chestStretch", "shoulderStretch", "tricepsStretch", "forearmStretch", "hipFlexor", "childPose", "neckStretch", "sideReach", "openBook", "hamstringStretch", "figureFour", "butterfly", "kneeSway"]
  ]};
 const options=[
  {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",art:"full-body",sets:[
@@ -277,10 +285,12 @@ function editMove(key, source) {
   view = 'modify';
   syncScreenLock();
   const selected = selectedIndex(key);
+  const timedSlot = from === 'run' && plan[pos].phase === 'Cooldown'
+    ? fmt(plan[pos].sec) : source?.querySelector('small')?.textContent;
   const buttons = variations(key).map(([title, target, cue], index) =>
     '<button class="variation" aria-pressed="' + (index === selected) + '" data-variation="' + index + '">' +
     '<span class="variation-name">' + title + '</span><span class="routine-check">' +
-    (index === selected ? icon('check') : '') + '</span><small>' + target + '</small><span class="variation-cue">' + cue + '</span></button>'
+    (index === selected ? icon('check') : '') + '</span><small>' + (timedSlot?.includes(':') ? timedSlot : target) + '</small><span class="variation-cue">' + cue + '</span></button>'
   ).join('');
   show('<h2 class="adjust-title">' + (current() === stretchRoutine ? 'Gentler option' : 'Modify move') + '</h2>' + buttons);
   $('modal').querySelector('[aria-pressed=true]').focus();
@@ -322,7 +332,7 @@ function preview() {
     artPath(routine) + '" alt="" width="120" height="84"></div>';
   const startButton = '<button class="primary brief-start" data-act="start">' + icon('play') + ' Start session</button>';
   if (stretching) {
-    show(heading + '<p>Move gently and breathe easily. Complete each group twice. Tap Set up on any hold for unhurried positioning, then start the full 30 seconds.</p>' +
+    show(heading + '<p>Move gently and breathe easily. Complete each group twice. Tap Set up on any hold for unhurried positioning, then resume for the full interval.</p>' +
       stretchBlocks().map((block, i) => '<h3>' + (i ? 'Floor' : 'Standing') + ' · 2 passes</h3>' + block.map(key => moveRow(key)).join('')).join('') + startButton);
     return;
   }
@@ -330,7 +340,8 @@ function preview() {
   show(heading + '<details class="warm-brief"><summary>' + (floorFlow[r] ? 'Floor warm-up' : 'Standing warm-up') + ' <small>' + fmt(warmSeconds[d]) + '</small></summary>' + warmRows + '</details>' + '<h3>' + rounds + ' rounds</h3>' +
     '<p class="muted">Work for up to 40 seconds per move. Take 10 seconds to set up for the second move. Use the 30-second break to recover and set up the next pair. Pause for more time whenever you need it.</p>' +
     list().map((key, index) => (index % 2 === 0 ? '<h4 class="pair-heading">Pair ' + (index / 2 + 1) + '</h4>' : '') + moveRow(key)).join('') +
-    moveRow('walk', fmt(cooldownSeconds[d])) + startButton);
+    '<h3>Cooldown</h3>' + cooldown().map(({key, side, sec}) =>
+      moveRow(key, (side ? side + ' · ' : '') + fmt(sec))).join('') + startButton);
 }
 const zoomPreference = 'layover:touchZoom';
 let touchZoom = false;
@@ -358,6 +369,19 @@ function deviceSettings() {
 }
 function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Each strength routine alternates standing and floor warm-ups when you start another session. Open the warm-up in View routine to see today’s sequence.</p><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p>' + deviceSettings() + '</div>')}
 const halfwayMoves = new Set(['row','rowHold','side','reachThrough','bridge','hinge','split','calf','curl','tricepsPress','sideLift']);
+function cooldown() {
+  const [first, second] = [
+    ['sideReach', 'rockBack'], ['armSweep', 'chestStretch'], ['ankleRock', 'standingHip']
+  ][r];
+  const budget = cooldownSeconds[d];
+  const entries = [{key:'walk', sec:30}];
+  const movementSeconds = budget === 150 ? 60 : 30;
+  for (const key of budget === 60 ? [first] : [first, second]) {
+    if (key === 'armSweep') entries.push({key, sec:movementSeconds});
+    else for (const side of ['Left side', 'Right side']) entries.push({key, side, sec:movementSeconds / 2});
+  }
+  return entries;
+}
 function makePlan() {
   const steps = [];
   function add(key, phase, sec, side) {
@@ -370,6 +394,10 @@ function makePlan() {
     for (const block of stretchBlocks()) {
       for (let pass = 1; pass <= stretchPasses; pass++) {
         for (const key of block) {
+          if (key === 'kneeSway') {
+            add(key, 'Stretch pass ' + pass + ' of ' + stretchPasses, 60, 'Alternate slowly');
+            continue;
+          }
           const sides = bilateralStretches.has(key) ? ['Easy breathing'] : ['Left side', 'Right side'];
           for (const side of sides) add(key, 'Stretch pass ' + pass + ' of ' + stretchPasses, 30, side);
         }
@@ -389,7 +417,7 @@ function makePlan() {
         : {title:'Get ready', phase:'Transition', sec:10, cue:'Get into position for the next move.'});
     }
   }
-  add('walk', 'Cooldown', cooldownSeconds[d]);
+  for (const {key, sec, side} of cooldown()) add(key, 'Cooldown', sec, side);
   return steps;
 }
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -426,7 +454,7 @@ const sideActions = {
   side:'@ forearm down', reachThrough:'@ forearm down', calf:'Rise on @ foot',
   curl:'Curl @ arm', tricepsPress:'Press with @ arm', sideLift:'Lift @ leg',
   calfStretch:'@ heel down', shoulderStretch:'@ arm across', chestStretch:'@ arm on wall',
-  sideReach:'Lean away from @', figureFour:'Cross @ ankle', kneeChest:'Draw @ knee in',
+  rockBack:'@ foot forward', ankleRock:'@ foot forward', standingHip:'@ leg back', sideReach:'Reach with @ arm', figureFour:'Cross @ ankle', kneeChest:'Draw @ knee in',
   hamstringStretch:'Lift @ thigh', hipFlexor:'@ leg back', openBook:'Open @ arm',
   quadStretch:'Bend @ knee', tricepsStretch:'Bend @ arm', forearmStretch:'@ palm up',
   innerThigh:'@ leg straight', neckStretch:'Tilt away from @'

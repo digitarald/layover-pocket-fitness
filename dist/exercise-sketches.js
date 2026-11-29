@@ -1,6 +1,11 @@
 // Crops are [left, top, width, height] in pixels from the top-left of each WebP.
 const exerciseSketchSize = [1440, 900];
 const sketchSheets = [
+  {file: "cooldown", tiles: [
+    {names: ["Standing side reach", "Small standing side reach"], crop: [75, 110, 330, 680]},
+    {names: ["Bent-knee sways", "Small knee sways"], crop: [487, 299, 466, 302]},
+    {names: ["Supported ankle rocks", "Small ankle rocks"], crop: [983, 110, 434, 680]},
+  ]},
   {file: "strength-standing", tiles: [
     {names: ["Pause squat"], crop: [116,6,247,288]},
     {names: ["Self-resisted row","Lighter self-resisted row"], crop: [580,6,279,288]},
@@ -98,7 +103,7 @@ const sketchSheets = [
   ]},
   {file: "variations-mobility", tiles: [
     {names: ["Kneeling lunge rotation"], crop: [52,6,376,288]},
-    {names: ["Standing hip stretch"], crop: [606,6,228,288]},
+    {names: ["Standing hip stretch","Short-stance hip stretch"], crop: [606,6,228,288]},
     {names: ["Small open book"], crop: [966,38,468,224]},
     {names: ["Wall lat stretch"], crop: [96,306,288,288]},
     {names: ["Supported knee bend"], crop: [593,306,254,288]},
@@ -127,7 +132,7 @@ const sketchSheets = [
     {names: ["Reverse lunge with toe tap"], crop: [1017,306,365,288]},
     {names: ["Short wall slide"], crop: [165,606,149,288]},
     {names: ["Short overhead sweep"], crop: [486,664,468,172]},
-    {names: ["Kneeling rock-back"], crop: [992,606,415,288]},
+    {names: ["Kneeling rock-back","Small kneeling rock-back"], crop: [992,606,415,288]},
   ]},
 ];
 const exerciseSketches = new Map();
