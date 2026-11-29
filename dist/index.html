@@ -48,7 +48,7 @@
         <use href="#scaleMarks" class="scale-track"></use><use href="#scaleMarks" class="scale-active" clip-path="url(#secondsLeft)"></use>
       </svg>
     </div>
-    <div id="stageCue"><span id="cueText"></span><button class="modify-action" id="modifyCurrent" data-act="modify">Modify</button></div>
+    <div id="stageCue"><span id="cueText"></span><small id="effortCue" hidden>Leave about 2 good reps in reserve. Rest when you reach your target.</small><button class="modify-action" id="stretchSetup" hidden>Set up</button><button class="modify-action" id="modifyCurrent" data-act="modify">Modify</button></div>
   </div>
   <div class="stage-dock"><div class="stage-route"><div id="fill"></div></div><div class="stage-foot"><div><div><p id="stageNext"></p><button class="modify-action" id="modifyNext" data-act="modify" hidden>Modify next move</button></div><span><span id="remaining"></span><span class="sr-only"> in session</span></span></div><div class="stage-buttons"><button id="stagePause" data-act="pause">Pause</button><button id="stageNextButton" data-act="next">Next</button></div></div></div>
   <span class="sr-only" id="stageAnnounce" role="status"></span>

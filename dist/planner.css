@@ -151,3 +151,5 @@ body > header { padding-top:env(safe-area-inset-top); }
   #clock { font-size:clamp(3.7rem,18dvh,6rem); }
   .active-side { font-size:clamp(1.5rem,5.8dvh,2rem); }
 }
+
+#effortCue:not([hidden]) { display:block; margin:.35em auto 0; font-size:.85em; }

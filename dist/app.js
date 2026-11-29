@@ -11,7 +11,8 @@ const moves={
  armSweep:["Arm circles and chest opener", "Easy pace", "Circle your arms gently. Open them wide, then bring them forward as if hugging yourself. Repeat."],
 
  push:["Tempo push-up","8–12 reps","Keep a straight line from heels to head. Lower for two counts, then press the floor away."],
- row:["Self-resisted row","4–6 each side","Stand or kneel tall. Reach one arm forward and hold its wrist with the other hand. Draw your elbow toward your ribs. Press harder with the other hand for more resistance. Switch halfway."],
+ row:["Self-resisted row","4–6 each side","Stand or kneel tall. Reach one arm forward and hold its wrist with the other hand. Draw your elbow toward your ribs. Return slowly to full reach. Use the same pressure each rep. Add pressure next round if six smooth reps feel easy. Switch halfway."],
+ rowHold:["Self-resisted row hold","15–20 sec per side","Hold the working wrist with your other hand. Draw the working elbow beside your ribs. Keep it there as the opposite hand steadily presses forward. Breathe, ease off, then switch."],
  lungeDrive:["Reverse lunge to knee drive","4–6 each side","Step back into a lunge. Press through your front foot to stand and bring the back knee forward and up. Balance for a beat, then set it down and alternate."],
  climber:["Slow mountain climber","6–10 each side","Start in a high plank with hands under shoulders. Bring one knee toward your chest, step it back, then switch. Keep your hips level."],
  reverseCrunch:["Reverse crunch","8–12 reps","Lie on your back with bent knees above your hips. Curl your hips a little off the floor, then lower slowly. Keep the swing out of your legs."],
@@ -73,6 +74,7 @@ const easierMoves = {
 
   push: ["Kneeling tempo push-up", moves.push[1], "Lower your knees. Keep a straight line from knees to head and take two counts to lower."],
   row: ["Lighter self-resisted row", moves.row[1], "Ease the pressure from your opposite hand as you draw your elbow back. Switch halfway."],
+  rowHold: ["Light row hold", moves.rowHold[1], "Draw your elbow beside your ribs. Use light pressure from the other hand to hold it there. Release gently before switching."],
   lungeDrive: ["Reverse lunge with toe tap", moves.lungeDrive[1], "Step back and lunge. Stand and tap the back foot beside the front foot. Alternate sides."],
   climber: ["Wall mountain climber", moves.climber[1], "Place hands on a wall and step back into a slight lean. Bring one knee forward at a time."],
   reverseCrunch: ["Pelvic tilt", moves.reverseCrunch[1], "Plant both feet and keep your head down. Gently tip your pelvis to bring your low back toward the floor, then release."],
@@ -119,7 +121,19 @@ const easierMoves = {
   walk: ["Standing weight shifts", moves.walk[1], "Stand comfortably. Shift your weight gently from foot to foot and let your breathing settle."],
 };
 const choices = new Map();
+const pressVariants = [moves.push, moves.inchworm, easierMoves.push, easierMoves.inchworm];
+let savedPress;
+try { savedPress = localStorage.getItem('layover:fullBodyPress'); } catch {}
+function selectedIndex(key) {
+  if (key === 'push' && r === 0) {
+    const index = pressVariants.findIndex(move => move[0] === savedPress);
+    if (index >= 0) return index;
+    return floorFlow[r] ? 0 : 1;
+  }
+  return choices.get(key) || 0;
+}
 function variations(key) {
+  if (key === 'push' && r === 0) return pressVariants;
   switch (key) {
     case 'swimmer': return [moves.swimmer, moves.prone, easierMoves.prone];
     case 'plankLift': return [moves.plankLift, moves.plank, easierMoves.plank];
@@ -129,9 +143,13 @@ function variations(key) {
   }
 }
 function chosen(key) {
-  return variations(key)[choices.get(key) || 0];
+  return variations(key)[selectedIndex(key)];
 }
 const stretchPasses = 2;
+const standingStretches = new Set(['calfStretch','shoulderStretch','chestStretch','quadStretch','innerThigh','tricepsStretch','forearmStretch']);
+function stretchBlocks() {
+  return [list().filter(key => standingStretches.has(key)), list().filter(key => !standingStretches.has(key))];
+}
 const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", art:"stretches", sets:[
    ["calfStretch", "shoulderStretch", "sideReach", "figureFour", "kneeChest"],
    ["calfStretch", "shoulderStretch", "chestStretch", "sideReach", "hamstringStretch", "figureFour", "kneeChest", "butterfly"],
@@ -148,11 +166,11 @@ const options=[
  {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",art:"upper-body",sets:[
    ["push", "row", "swimmer", "bicycle"],
    ["pike", "bicycle", "push", "row", "side", "swimmer"],
-   ["pike", "bicycle", "swimmer", "curl", "push", "row", "side", "overheadSweep"],
-   ["pike", "bicycle", "wallSlide", "tricepsPress", "side", "overheadSweep", "push", "row", "swimmer", "curl", "scapPush", "kneeTuck"]
+   ["pike", "bicycle", "swimmer", "curl", "push", "row", "side", "rowHold"],
+   ["pike", "bicycle", "wallSlide", "tricepsPress", "side", "rowHold", "push", "row", "swimmer", "curl", "scapPush", "kneeTuck"]
  ]},
  {name:"Ground Control",desc:"Single-leg strength and a steady core.",art:"legs-core",sets:[
-   ["hinge", "calf", "bridge", "reverseCrunch"],
+   ["hinge", "squat", "bridge", "reverseCrunch"],
    ["hinge", "toeRaise", "lungeDrive", "calf", "bridge", "reverseCrunch"],
    ["hinge", "toeRaise", "lungeDrive", "calf", "halfSquat", "reachThrough", "bridge", "reverseCrunch"],
    ["hinge", "toeRaise", "lateralLunge", "standingCross", "lungeDrive", "calf", "halfSquat", "reachThrough", "bridge", "reverseCrunch", "walkout", "sideLift"]
@@ -174,9 +192,7 @@ const floorFlow = options.map(routine => {
   return routine.art === 'upper-body';
 });
 function list() {
-  const keys = current().sets[d];
-  if (r === 0 && !floorFlow[r]) return keys.map(key => key === 'push' ? 'inchworm' : key);
-  return keys;
+  return current().sets[d];
 }
 function warmup() {
   const slots = warmSeconds[d] / 30;
@@ -260,7 +276,7 @@ function editMove(key, source) {
   editing = {key, from, running, briefRow};
   view = 'modify';
   syncScreenLock();
-  const selected = choices.get(key) || 0;
+  const selected = selectedIndex(key);
   const buttons = variations(key).map(([title, target, cue], index) =>
     '<button class="variation" aria-pressed="' + (index === selected) + '" data-variation="' + index + '">' +
     '<span class="variation-name">' + title + '</span><span class="routine-check">' +
@@ -273,7 +289,10 @@ function closeEditor(index) {
   const {key, from, running, briefRow} = editing;
   editing = null;
   if (index !== undefined) {
-    if (index === 0) choices.delete(key);
+    if (key === 'push' && r === 0) {
+      savedPress = pressVariants[index][0];
+      try { localStorage.setItem('layover:fullBodyPress', savedPress); } catch {}
+    } else if (index === 0) choices.delete(key);
     else choices.set(key, index);
   }
   if (from === 'preview') {
@@ -303,8 +322,8 @@ function preview() {
     artPath(routine) + '" alt="" width="120" height="84"></div>';
   const startButton = '<button class="primary brief-start" data-act="start">' + icon('play') + ' Start session</button>';
   if (stretching) {
-    show(heading + '<p>Move slowly into a comfortable stretch and breathe easily. Each interval includes 30 seconds to settle into position and stretch. Follow the side shown when a move alternates.</p>' +
-      list().map(key => moveRow(key)).join('') + startButton);
+    show(heading + '<p>Move gently and breathe easily. Complete each group twice. Tap Set up on any hold for unhurried positioning, then start the full 30 seconds.</p>' +
+      stretchBlocks().map((block, i) => '<h3>' + (i ? 'Floor' : 'Standing') + ' · 2 passes</h3>' + block.map(key => moveRow(key)).join('')).join('') + startButton);
     return;
   }
   const warmRows = warmup().map(({key, side}) => moveRow(key, side ? side + ' · 0:30' : '0:30')).join('');
@@ -338,7 +357,7 @@ function deviceSettings() {
       'Ready for offline workouts.' : 'Open online once to prepare offline workouts.') + '</p>';
 }
 function guide(){view="guide";show('<h2>Training on the road</h2><div class="bodycopy"><h3>Choose your focus</h3><p>Full Body Transit pairs a leg movement with a push and a pull. Alternate Upper Deck and Ground Control when you train on consecutive days. Choose Stretches for a gentle cooldown or an evening wind-down.</p><h3>Choose your effort</h3><p>Aim to finish strength sets with about two good reps left. Reps are targets. Slow the lowering phase, increase hand pressure on rows, or choose a harder variation as needed. Pause the timer for extra recovery.</p><h3>Recovery between moves</h3><p>These circuits group exercises so one area can recover while another works. Use the short countdown to get into position and the longer break to catch your breath. Alternating exercises saves time but can feel harder. Give yourself more rest when the next move uses the same muscles or your reps are getting harder to control. Use Pause to extend a break or Next to move on early.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39903375/">Review of paired sets</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Review of rest between sets</a></p><h3>Warm up to the work</h3><p>Each strength routine alternates standing and floor warm-ups when you start another session. Open the warm-up in View routine to see today’s sequence.</p><p>Start easy and increase your range and pace gradually. For a longer warm-up, pause the clock and continue moving until ready.</p><p class="muted">These travel circuits apply general training principles. The exact timers and combinations are programming choices.</p><p><a target="_blank" rel="noopener" href="https://doi.org/10.1249/MSS.0000000000003897">ACSM resistance training position stand (2026)</a></p>' + deviceSettings() + '</div>')}
-const halfwayMoves = new Set(['row','side','reachThrough','bridge','hinge','split','calf','curl','tricepsPress','sideLift']);
+const halfwayMoves = new Set(['row','rowHold','side','reachThrough','bridge','hinge','split','calf','curl','tricepsPress','sideLift']);
 function makePlan() {
   const steps = [];
   function add(key, phase, sec, side) {
@@ -348,10 +367,12 @@ function makePlan() {
     steps.push({key, title, target:side || target, cue, phase, sec, namedSide, splitSide});
   }
   if (current() === stretchRoutine) {
-    for (let pass = 1; pass <= stretchPasses; pass++) {
-      for (const key of list()) {
-        const sides = bilateralStretches.has(key) ? ['Easy breathing'] : ['Left side', 'Right side'];
-        for (const side of sides) add(key, 'Stretch pass ' + pass + ' of ' + stretchPasses, 30, side);
+    for (const block of stretchBlocks()) {
+      for (let pass = 1; pass <= stretchPasses; pass++) {
+        for (const key of block) {
+          const sides = bilateralStretches.has(key) ? ['Easy breathing'] : ['Left side', 'Right side'];
+          for (const side of sides) add(key, 'Stretch pass ' + pass + ' of ' + stretchPasses, 30, side);
+        }
       }
     }
     return steps;
@@ -392,11 +413,27 @@ function sideAt(step, seconds) {
   if (step.splitSide) return seconds > step.sec / 2 ? 'Left side' : 'Right side';
   return step.namedSide;
 }
+const sideActions = {
+  row:'Row with @ arm', rowHold:'Hold @ elbow back', hinge:'Plant @ foot', bridge:'Plant @ heel',
+  side:'@ forearm down', reachThrough:'@ forearm down', calf:'Rise on @ foot',
+  curl:'Curl @ arm', tricepsPress:'Press with @ arm', sideLift:'Lift @ leg',
+  calfStretch:'@ heel down', shoulderStretch:'@ arm across', chestStretch:'@ arm on wall',
+  sideReach:'Lean away from @', figureFour:'Cross @ ankle', kneeChest:'Draw @ knee in',
+  hamstringStretch:'Lift @ thigh', hipFlexor:'@ leg back', openBook:'Open @ arm',
+  quadStretch:'Bend @ knee', tricepsStretch:'Bend @ arm', forearmStretch:'@ palm up',
+  innerThigh:'@ leg straight', neckStretch:'Tilt away from @'
+};
+function actionLabel(step, label) {
+  if (!label || !sideActions[step.key]) return label;
+  const side = label.startsWith('Left') ? 'left' : 'right';
+  const action = step.key === 'sideLift' && chosen('sideLift') === easierMoves.sideLift ? 'Open @ knee' : sideActions[step.key];
+  return action.replace('@', side).replace(/^./, c => c.toUpperCase());
+}
 function showSide(step, label) {
   const target = $('stageTarget');
   const left = label.startsWith('Left');
   const arrow = icon(left ? 'arrow-left' : 'arrow-right');
-  target.innerHTML = '<span class="active-side">' + (left ? arrow : '') + label + (left ? '' : arrow) + '</span>';
+  target.innerHTML = '<span class="active-side">' + (left ? arrow : '') + actionLabel(step, label) + (left ? '' : arrow) + '</span>';
   if (step.splitSide) {
     const reps = document.createElement('span');
     reps.className = 'side-reps';
@@ -477,11 +514,13 @@ function renderRun() {
   $('stageTitle').textContent = step.title;
   showTarget(preparing ? '' : step.target);
   $('cueText').textContent = step.cue;
+  $('effortCue').hidden = !step.phase.startsWith('Round ');
+  $('stretchSetup').hidden = current() !== stretchRoutine || paused !== null;
   $('modifyCurrent').hidden = Boolean(preparing);
   $('modifyCurrent').textContent = current() === stretchRoutine ? 'Gentler option' : 'Modify';
   $('modifyNext').hidden = !preparing;
   $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? step.phase + ' remaining' : 'Interval remaining';
-  $('stagePause').innerHTML = paused === null ? icon('pause') + ' Pause' : icon('play') + ' Resume';
+  $('stagePause').innerHTML = paused === null ? icon('pause') + (preparing ? ' More time' : ' Pause') : icon('play') + ' Resume';
   let nextName = next?.title;
   if (next?.title === step.title) nextName = next.target;
   const nextLabel = next ? 'Up next · ' + nextName : 'Final interval';
@@ -515,7 +554,7 @@ function paint() {
   const changedSide = side && previous !== null && side !== sideAt(step, previous);
   if (side && (previous === null || changedSide)) {
     showSide(step, side);
-    $('stageAnnounce').textContent = [paused === null ? step.phase : 'Paused', step.title, side, step.splitSide ? step.target : ''].filter(Boolean).join('. ');
+    $('stageAnnounce').textContent = [paused === null ? step.phase : 'Paused', step.title, actionLabel(step, side), step.splitSide ? step.target : ''].filter(Boolean).join('. ');
   }
   if (paused === null && previous === seconds + 1) {
     const untilSwitch = step.splitSide && seconds > step.sec / 2 ? seconds - step.sec / 2 : seconds;
@@ -537,6 +576,8 @@ function complete() {
   $('stageTitle').textContent = 'Nicely done.';
   $('stageTarget').textContent = current().name;
   $('cueText').textContent = '';
+  $('stretchSetup').hidden = true;
+  $('effortCue').hidden = true;
   $('modifyCurrent').hidden = true;
   $('modifyNext').hidden = true;
   $('stageNext').textContent = '';
@@ -592,6 +633,12 @@ function end(){
 }
 function resume(){bowls.unlock();if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if (b.id === 'stretchSetup') {
+   paused = plan[pos].sec * 1000;
+   renderRun();
+   $('stagePause').focus();
+   return;
+ }
  if (b.id === 'soundToggle') { bowls.toggle(); refreshSoundButton(); return; }
  if (b.dataset.move) { editMove(b.dataset.move, b); return; }
  if (b.dataset.variation !== undefined && editing) { closeEditor(Number(b.dataset.variation)); return; }
