@@ -16,7 +16,7 @@
 </symbol><symbol id="icon-pause" viewBox="0 0 24 24">
   <rect x="14" y="3" width="5" height="18" rx="1" />
   <rect x="5" y="3" width="5" height="18" rx="1" />
-</symbol><symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol><symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol><symbol id="icon-volume" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol><symbol id="icon-volume-off" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4zM16 9l6 6m0-6-6 6"/></symbol></defs></svg><header><div class="headin"><a class="brand" href="./"><span class="brandmark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></span> Layover</a><nav><button id="workouts" class="navactive">Workouts</button><button id="guide">Field guide</button></nav></div></header><main class="landing">
+</symbol><symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol><symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol><symbol id="icon-volume" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol><symbol id="icon-volume-off" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4zM16 9l6 6m0-6-6 6"/></symbol><symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol><symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol><symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M21 4h-7m-4 0H3m18 8H11m-4 0H3m18 8h-4m-4 0H3M14 2v4M7 10v4m10 4v4"/></symbol></defs></svg><header><div class="headin"><a class="brand" href="./"><span class="brandmark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></span> Layover</a><nav><button id="workouts" class="navactive">Workouts</button><button id="guide">Field guide</button></nav></div></header><main class="landing">
   <div class="planner-grid">
     <section class="planner-face" aria-labelledby="time-question">
       <h1 id="time-question">How much time do you have?</h1>
@@ -54,12 +54,14 @@
         <div id="stageCue"><p id="cueText"></p><small id="effortCue" hidden>Leave about 2 good reps in reserve. Rest when you reach your target.</small></div>
       </div>
       <div class="guide-actions">
-        <div id="guideModes" class="guide-modes" role="group" aria-label="Exercise guidance" hidden>
-          <button id="guideSketch" aria-pressed="true" aria-controls="moveSketch">Sketch</button>
-          <button id="guideDescription" aria-pressed="false" aria-controls="stageCue">Description</button>
+        <p id="stageDose" hidden></p>
+        <div class="guide-tools">
+          <button class="modify-action" id="stretchSetup" hidden>Set up</button>
+          <button class="guide-icon" id="guideToggle" type="button" aria-label="Show description" aria-controls="moveSketch stageCue" hidden></button>
+          <button class="guide-icon" id="modifyCurrent" type="button" data-act="modify" aria-label="Modify exercise" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+          </button>
         </div>
-        <button class="modify-action" id="stretchSetup" hidden>Set up</button>
-        <button class="modify-action" id="modifyCurrent" data-act="modify">Modify</button>
       </div>
     </div>
   </div>

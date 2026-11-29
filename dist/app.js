@@ -397,17 +397,25 @@ let sessionTotal = 0;
 let secondsAfter = 0;
 let lastPaintedSecond = null;
 
-function showTarget(target) {
-  const element = $('stageTarget');
-  const parts = target.match(/^(.*?)( each side| per side| · .+)$/);
-  if (!parts) {
-    element.textContent = target;
-    return;
+function showTarget(step) {
+  const target = step.target || '';
+  const titleTarget = $('stageTarget');
+  const dose = $('stageDose');
+  const showDose = /^\d/.test(target);
+  titleTarget.hidden = !target || showDose;
+  titleTarget.textContent = titleTarget.hidden ? '' : target;
+  dose.hidden = !showDose;
+  dose.textContent = showDose ? target : '';
+  if (!showDose) return;
+  const [main, suffix] = target.split(/ · | (?=(?:each|per) side$)/);
+  const count = /^\d+[–-]\d+$/.test(main) ? main + ' reps' : main;
+  dose.textContent = count;
+  if (suffix && !step.splitSide) {
+    const detail = document.createElement('span');
+    detail.className = 'target-detail';
+    detail.textContent = suffix;
+    dose.append(' ', detail);
   }
-  const detail = document.createElement('span');
-  detail.className = 'target-detail';
-  detail.textContent = parts[2];
-  element.replaceChildren(parts[1], detail);
 }
 function sideAt(step, seconds) {
   if (step.splitSide) return seconds > step.sec / 2 ? 'Left side' : 'Right side';
@@ -434,13 +442,7 @@ function showSide(step, label) {
   const left = label.startsWith('Left');
   const arrow = icon(left ? 'arrow-left' : 'arrow-right');
   target.innerHTML = '<span class="active-side">' + (left ? arrow : '') + actionLabel(step, label) + (left ? '' : arrow) + '</span>';
-  if (step.splitSide) {
-    const reps = document.createElement('span');
-    reps.className = 'side-reps';
-    reps.textContent = step.target.replace(/ (each|per) side$/, '');
-    if (!reps.textContent.includes('sec')) reps.textContent += ' reps';
-    target.append(reps);
-  }
+  target.hidden = false;
 }
 function refreshSoundButton() {
   const button = $('soundToggle');
@@ -459,9 +461,13 @@ function renderGuide(step) {
   const frame = $('moveSketch');
   const hasSketch = Boolean(tile && !failedAtlases.has(tile.atlas));
   const showSketch = hasSketch && guideMode === 'sketch';
-  $('guideModes').hidden = !hasSketch;
-  $('guideSketch').setAttribute('aria-pressed', String(showSketch));
-  $('guideDescription').setAttribute('aria-pressed', String(!showSketch));
+  const toggle = $('guideToggle');
+  toggle.hidden = !hasSketch;
+  if (hasSketch) {
+    toggle.title = showSketch ? 'Show description' : 'Show sketch';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.innerHTML = icon(showSketch ? 'info' : 'image');
+  }
   $('sessionStage').classList.toggle('has-sketch', hasSketch);
   $('stageCue').hidden = showSketch;
   frame.hidden = !showSketch;
@@ -548,13 +554,15 @@ function renderRun() {
   $('sessionStage').classList.toggle('resting', Boolean(preparing));
   $('stagePhase').textContent = paused === null ? step.phase : 'Paused · ' + step.phase;
   $('stageTitle').textContent = step.title;
-  showTarget(preparing ? '' : step.target);
+  showTarget(step);
   $('cueText').textContent = step.cue;
   renderGuide(step);
   $('effortCue').hidden = !step.phase.startsWith('Round ');
   $('stretchSetup').hidden = current() !== stretchRoutine || paused !== null;
   $('modifyCurrent').hidden = Boolean(preparing);
-  $('modifyCurrent').textContent = current() === stretchRoutine ? 'Gentler option' : 'Modify';
+  const modify = $('modifyCurrent');
+  modify.title = current() === stretchRoutine ? 'Gentler option' : 'Modify exercise';
+  modify.setAttribute('aria-label', modify.title);
   $('modifyNext').hidden = !preparing;
   $('clockLabel').textContent = paused !== null ? 'Paused' : preparing ? step.phase + ' remaining' : 'Interval remaining';
   $('stagePause').innerHTML = paused === null ? icon('pause') + (preparing ? ' More time' : ' Pause') : icon('play') + ' Resume';
@@ -568,7 +576,7 @@ function renderRun() {
     $('modifyNext').setAttribute('aria-label', 'Modify next move: ' + nextName);
   }
   $('stageNextButton').textContent = next ? 'Next' : 'Finish';
-  $('stageAnnounce').textContent = [$('clockLabel').textContent, $('stagePhase').textContent, $('stageTitle').textContent, $('stageTarget').textContent].join('. ');
+  $('stageAnnounce').textContent = [$('clockLabel').textContent, $('stagePhase').textContent, $('stageTitle').textContent, $('stageTarget').textContent, $('stageDose').textContent].filter(Boolean).join('. ');
   // One notch per second; longer cooldowns use five-second divisions.
   const unit = step.sec > 60 ? 5 : 1;
   const count = step.sec / unit;
@@ -611,7 +619,7 @@ function complete() {
   $('sessionStage').classList.add('finished');
   $('stagePhase').textContent = 'Session complete';
   $('stageTitle').textContent = 'Nicely done.';
-  $('stageTarget').textContent = current().name;
+  showTarget({target: current().name});
   $('cueText').textContent = '';
   renderGuide({});
   $('stretchSetup').hidden = true;
@@ -671,8 +679,8 @@ function end(){
 }
 function resume(){bowls.unlock();if ($('modal').open) $('modal').close();deadline=Date.now()+paused;paused=null;view='run';renderRun()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if (b.id === 'guideSketch' || b.id === 'guideDescription') {
-   guideMode = b.id === 'guideSketch' ? 'sketch' : 'description';
+ if (b.id === 'guideToggle') {
+   guideMode = guideMode === 'sketch' ? 'description' : 'sketch';
    try { localStorage.setItem('layover:guide', guideMode); } catch {}
    renderGuide(plan[pos]);
    return;

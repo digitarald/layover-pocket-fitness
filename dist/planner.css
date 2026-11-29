@@ -142,7 +142,6 @@ body > header { padding-top:env(safe-area-inset-top); }
 #clock { font-size:clamp(4.2rem,min(23vw,13dvh),8rem); }
 .active-side { display:inline-flex; align-items:center; justify-content:center; gap:.23em; font-size:clamp(1.8rem,8vw,3.3rem); line-height:1.1; }
 .active-side .icon { width:1em; height:1em; flex:none; stroke-width:2.5; }
-.side-reps { display:block; font-size:.82em; }
 .stage #soundToggle { display:grid; place-items:center; margin-left:auto; padding:.4rem; min-width:44px; border:0; }
 .stage .stage-exit { margin-left:0; white-space:nowrap; }
 .stage.finished #soundToggle { display:none; }
@@ -157,30 +156,46 @@ body > header { padding-top:env(safe-area-inset-top); }
 .move-guide { grid-row:4; align-self:start; width:100%; max-width:34rem; min-width:0; }
 #stageCue { margin-inline:auto; }
 #cueText { margin:0; }
-.guide-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .8rem; }
-.stage .guide-modes { display:flex; }
-.stage .guide-modes[hidden] { display:none; }
-.stage .guide-modes button {
-  padding:.35rem .65rem;
-  border:0;
-  border-block-end:2px solid transparent;
-  border-radius:0;
-  font-size:.875rem;
+/* The target and tools share the foot of the illustration area. */
+.guide-actions {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:.5rem;
 }
-.stage .guide-modes button[aria-pressed="true"] { border-block-end-color:var(--accent); font-weight:700; }
+.guide-tools { grid-column:2; display:flex; align-items:center; gap:.25rem; }
+.stage .guide-icon {
+  display:grid; place-items:center; width:44px; min-height:44px; padding:0;
+  border:0; border-radius:50%; color:var(--type);
+}
+.stage .guide-icon:hover, .stage .guide-icon:focus-visible {
+  color:var(--accent); background:color-mix(in srgb,var(--type) 8%,var(--ground));
+}
+.stage .guide-icon[hidden] { display:none; }
+.guide-icon .icon { width:1.25rem; height:1.25rem; }
+#stageDose {
+  justify-self:start; margin:0;
+  padding:.28rem .55rem .32rem;
+  border:1px solid color-mix(in srgb,var(--accent) 34%,var(--ground));
+  border-radius:.35rem;
+  color:var(--accent); background:var(--ground);
+  font:700 clamp(1.12rem,5.2vw,1.65rem)/1.05 Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+#stageDose .target-detail { display:block; margin-top:.18rem; font-size:.65em; white-space:normal; }
 .has-sketch .exercise-layout {
   grid-template-rows:auto auto auto minmax(0,1fr);
   align-content:start;
-  padding-block:.4rem;
-  row-gap:.25rem;
+  padding-block:clamp(.55rem,1.8dvh,1.1rem) .45rem;
+  row-gap:.35rem;
 }
-.has-sketch #stageTitle { font-size:clamp(2.25rem,10.6vw,5.25rem); max-width:22ch; }
-.has-sketch #stageTarget { margin:0; min-height:0; font-size:clamp(1.35rem,5.4vw,2.4rem); }
+.has-sketch #stageTitle { grid-row:1; font-size:clamp(2.2rem,11vw,5.25rem); max-width:21ch; }
+.has-sketch #stageTarget { grid-row:2; margin:0; min-height:0; font-size:clamp(1.18rem,4.6vw,1.75rem); }
 .has-sketch .active-side { font-size:clamp(1.35rem,5.4vw,2.4rem); }
+.has-sketch .stage-time { grid-row:3; margin-top:.15rem; }
 .has-sketch #clock { font-size:clamp(3rem,min(17vw,9dvh),5.5rem); }
 .has-sketch .second-scale { height:.45rem; margin-top:.3rem; }
-.has-sketch .move-guide { display:grid; grid-template-rows:minmax(8.5rem,1fr) auto; align-self:stretch; }
+.has-sketch .move-guide { display:grid; grid-template-rows:minmax(7rem,1fr) minmax(44px,auto); align-self:stretch; }
 .has-sketch .guide-panel { display:grid; place-items:center; min-height:0; container-type:size; }
+.has-sketch .guide-actions { z-index:1; margin-block-start:-.3rem; }
 .has-sketch #stageCue {
   align-self:center;
   width:100%;
@@ -192,12 +207,20 @@ body > header { padding-top:env(safe-area-inset-top); }
 .sketch-frame {
   position:relative;
   overflow:hidden;
-  width:min(100%, calc(var(--art-ratio) * min(90cqh, 25rem)));
+  width:min(100%, calc(var(--art-ratio) * min(96cqh, 25rem)));
   aspect-ratio:var(--art-ratio);
 }
 .sketch-frame img { position:absolute; inset:var(--tile-y) auto auto var(--tile-x); max-width:none; }
 .sketch-frame .loading-sketch { visibility:hidden; }
 .stage.finished .move-guide { display:none; }
+.has-sketch .stage-foot > div:first-child { min-height:1.5em; }
+.has-sketch .stage-foot { gap:.45rem; }
+@media (max-height:650px) and (orientation:portrait) {
+  .has-sketch .exercise-layout { padding-block:.45rem .25rem; gap:.27rem; }
+  .has-sketch #stageTitle { font-size:clamp(1.8rem,9.5vw,2.8rem); }
+  .has-sketch #clock { font-size:clamp(2.65rem,8dvh,3.5rem); }
+  .has-sketch .stage-foot { padding-block:.45rem .5rem; }
+}
 @media (min-width:800px) and (orientation:landscape) {
   .has-sketch .exercise-layout {
     width:min(100%,66rem);
@@ -231,6 +254,5 @@ body > header { padding-top:env(safe-area-inset-top); }
   .stage-sketch { width:2rem; }
   #stageRoutine { font-size:1rem; }
   #stagePhase { font-size:.73rem; }
-  .has-sketch .guide-actions { column-gap:.25rem; }
-  .stage .guide-modes button { padding-inline:.42rem; }
+  .guide-tools { gap:0; }
 }
