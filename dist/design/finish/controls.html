@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layover · Print controls</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf7ee;color:#243e34;font:16px/1.4 Arial,sans-serif}main{max-width:490px;margin:auto;padding:0 16px 24px}nav{display:flex;justify-content:space-between;border-bottom:1px solid #c9c7b9;margin-bottom:20px}nav a{color:inherit;text-decoration:none;padding:16px 3px 12px;font-size:14px}nav [aria-current]{border-bottom:2px solid currentColor;font-weight:bold}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #c56e3c;outline-offset:2px}article{--ink:#243e34;--line:#778675;--cream:#fbf7ee;--peach:#efb588;background:var(--ink);color:var(--cream);position:relative}article.night{--ink:#242f3b;--line:#79828a;--peach:#e2c19f}canvas{display:block;width:100%;height:auto}.tools{display:flex;align-items:center}.icon{background:transparent;color:inherit;border:0;display:grid;place-items:center;height:44px;width:44px;padding:9px}.icon:hover{background:#ffffff15}.icon:disabled{opacity:.4}.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mast,.foot{align-items:center;justify-content:space-between}.mast{padding:2px 8px 0 16px}.mast strong{font:bold 21px Georgia}.header-mode canvas{clip-path:inset(7% 0 0 0);margin-top:-7.5%;pointer-events:none}.mast{position:relative;z-index:1;background:var(--ink)}.foot{margin:-3.4% 5% 0;padding:0 0 5px;position:relative;background:var(--ink)}.swatches{display:flex;align-items:center}.swatch:before{content:'';width:17px;height:17px;background:var(--color);border-radius:50%;border:1px solid #dadacf}.swatch[aria-pressed=true]:before{outline:1.5px solid var(--peach);outline-offset:3px}.foot .export{width:auto;display:flex;gap:7px;padding-inline:4px;font-size:14px}.corner{position:absolute;right:0;bottom:0;background:#efb588;color:#243e34;background:linear-gradient(135deg,transparent 48%,#efb588 49%);width:68px;height:68px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 7px 7px;border:0}.corner svg{width:21px;height:21px}.sheet{position:absolute;right:12px;bottom:57px;background:var(--cream);color:#243e34;padding:7px 10px;border:1px solid #a3ac9c;box-shadow:0 4px 15px #182c2633}.sheet button{width:100%;display:flex;justify-content:flex-start;gap:9px;align-items:center;white-space:nowrap}.sheet button:hover{background:#243e3410}.corner:focus-visible{clip-path:none}footer{margin:17px auto 0;max-width:46ch;font-size:14px;line-height:1.55}footer b{font:normal 22px Georgia}footer p{margin:.4em 0}#printStatus{font-size:13px} [hidden]{display:none!important}
+</style></head>
+<body><main>
+<nav aria-label="Print control concepts"><a href="#header">Masthead</a><a href="#margin">Ink margin</a><a href="#corner">Folded corner</a></nav>
+<article id="printPanel">
+<div class="mast tools" hidden><strong>Layover.</strong><div class="tools"><button class="icon" data-act="ink" aria-label="Change ink"></button><button class="icon" data-act="export"></button></div></div>
+<canvas id="wallPrint" role="img"></canvas>
+<div class="foot tools" hidden><div class="swatches"><button class="icon swatch" style="--color:#243e34" data-color="0" aria-label="Pine ink"></button><button class="icon swatch" style="--color:#242f3b" data-color="1" aria-label="Night ink"></button></div><button class="icon export" data-act="export" data-caption></button></div>
+<button class="corner icon" id="more" aria-label="Print options" aria-expanded="false" aria-controls="menu" hidden></button>
+<div class="sheet" id="menu" hidden><button class="icon" data-act="ink" data-caption aria-label="Change ink"></button><button class="icon" data-act="export" data-caption></button></div>
+</article>
+<footer><b id="name"></b><p id="note"></p><p id="printStatus" role="status"></p></footer>
+<button id="printInk" hidden></button><button id="printSave" hidden></button>
+</main>
+<script src="../../exercise-sketches.js"></script><script src="../../exercises.js"></script><script src="../../wall-print.js"></script>
+<script>
+const $=id=>document.getElementById(id),fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const paths={ink:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',save:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',share:'<path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
+const icon=id=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[id]+'</svg>';
+const designs={header:['Masthead','Two quiet marks beside the wordmark. Tap the split circle to change ink.'],margin:['Ink margin','The ink samples sit on the print’s lower rule. Pick a color directly.'],corner:['Folded corner','Lift the apricot corner to reveal the print tools.']};
+const panel=$('printPanel'),menu=$('menu'),more=$('more');let color=0;
+const shareable=Boolean(navigator.canShare?.({files:[new File([''],'layover.png',{type:'image/png'})]}));
+function closeMenu(){menu.hidden=true;more.setAttribute('aria-expanded','false')}
+function refresh(){
+ const key=location.hash.slice(1) in designs?location.hash.slice(1):'header';
+ panel.classList.toggle('header-mode',key==='header');document.querySelector('.mast').hidden=key!=='header';document.querySelector('.foot').hidden=key!=='margin';more.hidden=key!=='corner';closeMenu();
+ for(const a of document.querySelectorAll('nav a')){if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ [$('name').textContent,$('note').textContent]=designs[key];$('printStatus').textContent='';
+}
+function applyInk(next){
+ if($('printInk').disabled)return;
+ if(next!==color){$('printInk').click();color=next}
+ panel.classList.toggle('night',Boolean(color));
+ document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.color)===color)));
+}
+for(const b of document.querySelectorAll('[data-act]')){
+ const ink=b.dataset.act==='ink',label=ink?'Change ink':shareable?'Share print':'Save PNG';
+ b.innerHTML=icon(ink?'ink':shareable?'share':'save')+(b.hasAttribute('data-caption')?label:'');b.setAttribute('aria-label',label);b.title=label;
+ b.onclick=async()=>{
+  if($('printSave').disabled)return;
+  if(ink)applyInk(1-color);
+  else if(!shareable)$('printSave').click();
+  else try{
+   const blob=await new Promise(resolve=>$('wallPrint').toBlob(resolve));
+   await navigator.share({files:[new File([blob],'layover.png',{type:'image/png'})]});
+  }catch(e){if(e.name!=='AbortError')$('printSave').click()}
+  if(!menu.hidden){closeMenu();more.focus()}
+ };
+}
+for(const b of document.querySelectorAll('[data-color]')){b.setAttribute('aria-pressed',String(b.dataset.color==='0'));b.onclick=()=>applyInk(Number(b.dataset.color))}
+more.innerHTML=icon('more');more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)menu.querySelector('button').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();more.focus()}});
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!more.contains(e.target))closeMenu()});
+for(const tile of exerciseSketches.values()) tile.atlas=new URL('../../'+tile.atlas,location.href).href;
+wallPrint('Ground Control',600000,['hinge','squat','bridge','reverseCrunch'].map(id=>({id,title:exercises[id].title,ms:80000})),false);
+window.addEventListener('hashchange',refresh);refresh();
+</script></body></html>
