@@ -76,21 +76,30 @@ function flip(){
   let x;const plate=screen.querySelector('.plate');plate.onpointerdown=e=>{x=e.clientX;plate.setPointerCapture(e.pointerId)};
   plate.onpointerup=e=>{if(Math.abs(e.clientX-x)>40)go(Math.max(0,Math.min(sample.moves.length-1,moveIndex+(e.clientX<x?1:-1))))};
 }
+function printMetrics(key) {
+  if (sample === samples.stretch) return ['2:00 total', '30s per side × 2 passes'];
+  return ['1:20 total · 2 sets', 'Target per set: ' + exercises[key].target];
+}
 async function poster(){
   const revision=++version;
-  screen.innerHTML='<h1>A print of your session.</h1><canvas class="poster" width="800" height="960" role="img" aria-label="'+sample.name+', 10 minutes completed. '+summary()+'. '+sample.moves.map(k=>exercises[k].title).join(', ')+'"></canvas><div class="actions"><button id="ink">Change ink</button><button class="primary" id="save" disabled>Save print ↓</button></div>';
+  screen.innerHTML='<h1>A print of your session.</h1><canvas class="poster" width="800" height="1080" role="img" aria-label="'+sample.name+', 10 minutes completed. '+summary()+'. '+sample.moves.map(k=>[exercises[k].title,...printMetrics(k)].join(', ')).join('; ')+'"></canvas><div class="actions"><button id="ink">Change ink</button><button class="primary" id="save" disabled>Save print ↓</button></div>';
   const canvas=screen.querySelector('canvas'),ctx=canvas.getContext('2d'),[bg,fg,accent]=paperPalettes[palette];
   const save=screen.querySelector('#save');screen.querySelector('#ink').onclick=()=>{palette=1-palette;poster().then(()=>screen.querySelector('#ink')?.focus())};
-  ctx.fillStyle=bg;ctx.fillRect(0,0,800,960);ctx.textAlign='center';ctx.fillStyle=accent;ctx.font='30px Georgia';ctx.fillText('Layover',400,57);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,800,1080);ctx.textAlign='center';ctx.fillStyle=accent;ctx.font='30px Georgia';ctx.fillText('Layover',400,57);
   ctx.fillStyle=fg;ctx.font='72px Georgia';ctx.fillText(sample.name,400,150);ctx.font='26px Arial';ctx.fillText('10 minutes complete',400,201);
   ctx.strokeStyle=accent;ctx.beginPath();ctx.moveTo(52,231);ctx.lineTo(748,231);ctx.stroke();
   try{
     const tiles=await Promise.all(sample.moves.map(source));if(version!==revision)return;
-    const rows=Math.ceil(tiles.length/2),rh=567/rows;
+    const rows=Math.ceil(tiles.length/2),rh=700/rows;
     tiles.forEach((tile,i)=>{const col=i%2,row=Math.floor(i/2),x=tiles.length%2&&i===tiles.length-1?220:36+col*364,y=245+row*rh;
-      draw(ctx,tile,x+12,y,332,rh-45);ctx.fillStyle=fg;ctx.font='24px Georgia';ctx.fillText(exercises[sample.moves[i]].title,x+178,y+rh-14,350);
+      const key=sample.moves[i], center=x+178, baseline=y+rh-75;
+      draw(ctx,tile,x+12,y,332,rh-105);
+      ctx.fillStyle=fg;ctx.font='bold 26px Georgia';ctx.fillText(exercises[key].title,center,baseline,354);
+      const [time,dose]=printMetrics(key);
+      ctx.fillStyle=accent;ctx.font='25px Arial';ctx.fillText(time,center,baseline+29,354);
+      ctx.fillStyle=fg;ctx.font='23px Arial';ctx.fillText(dose,center,baseline+55,354);
     });
-    ctx.fillStyle=accent;ctx.font='38px Georgia';ctx.fillText(summary(),400,895);save.disabled=false;
+    ctx.fillStyle=accent;ctx.font='38px Georgia';ctx.fillText(summary(),400,1025);save.disabled=false;
     save.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='layover-'+picker.value+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png');
   }catch{statusLine.textContent='The print could not load. Try another concept or reload.'}
 }
