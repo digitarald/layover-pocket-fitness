@@ -196,7 +196,10 @@ function closeEditor(index) {
     return;
   }
   $('modal').close();
-  if (index !== undefined) session.steps = makePlan();
+  if (index !== undefined) {
+    recordInterval(session.pausedMs);
+    session.steps = makePlan();
+  }
   if (running) {
     session.deadline = Date.now() + session.pausedMs;
     session.pausedMs = null;
@@ -427,6 +430,9 @@ function start() {
   clearInterval(session.interval);
   if ($('modal').open) $('modal').close();
   session.steps = makePlan();
+  session.printLog = new Map();
+  session.elapsedMs = 0;
+  session.recordedMs = 0;
   if (current() !== stretchRoutine) {
     try { localStorage.setItem(rotationKey(current()), floorFlow[r] ? 'standing' : 'floor'); }
     catch { /* The next session still rotates in memory. */ }
@@ -442,7 +448,7 @@ function start() {
   stage.classList.toggle('night', current() === stretchRoutine);
   stage.classList.remove('finished');
   $('stageSketch').src = artPath(current());
-  $('finishSketch').src = artPath(current());
+  $('printPanel').hidden = true;
   $('stageRoutine').textContent = current().name;
   $('stagePause').dataset.act = 'pause';
   $('stageNextButton').hidden = false;
@@ -516,6 +522,20 @@ function paint() {
   $('remaining').textContent = fmt(left) + ' left';
   $('fill').style.width = (100 * (1 - left / session.totalSeconds)) + '%';
 }
+// Credit elapsed timer time to the variation that was actually on screen.
+function recordInterval(remainingMs) {
+  const step = session.steps[session.index];
+  const elapsed = Math.max(0, Math.min(step.sec * 1000, step.sec * 1000 - remainingMs));
+  const delta = Math.max(0, elapsed - session.recordedMs);
+  session.recordedMs = elapsed;
+  session.elapsedMs += delta;
+  if (step.id && delta) {
+    const entry = session.printLog.get(step.id) || {id:step.id, title:step.title, ms:0, main:false};
+    entry.ms += delta;
+    entry.main ||= step.phase.startsWith('Round ') || step.phase.startsWith('Stretch pass');
+    session.printLog.set(step.id, entry);
+  }
+}
 function complete() {
   clearInterval(session.interval);
   view = 'done';
@@ -537,7 +557,11 @@ function complete() {
   $('stagePause').dataset.act = 'end';
   $('stageNextButton').hidden = true;
   $('stageAnnounce').textContent = 'Session complete';
-  $('stagePause').focus();
+  $('printPanel').hidden = false;
+  const logged = [...session.printLog.values()].filter(entry => entry.ms >= 1000);
+  const mainMoves = logged.filter(entry => entry.main);
+  wallPrint(current().name, session.elapsedMs, mainMoves.length ? mainMoves : logged, current() === stretchRoutine);
+  $('printHeading').focus();
 }
 function tick(allowSound = true) {
   if (session.pausedMs !== null || view !== 'run') return;
@@ -545,6 +569,8 @@ function tick(allowSound = true) {
   const old = session.index;
   const onTime = allowSound && now - session.deadline < 800;
   while (now >= session.deadline) {
+    recordInterval(0);
+    session.recordedMs = 0;
     if (++session.index === session.steps.length) {
       if (onTime && session.index === old + 1) bowls.play('change');
       complete();
@@ -615,6 +641,8 @@ function togglePause() {
   renderRun();
 }
 function nextInterval() {
+  recordInterval(session.pausedMs ?? (session.deadline - Date.now()));
+  session.recordedMs = 0;
   session.index++;
   if (session.index === session.steps.length) return complete();
   const duration = session.steps[session.index].sec * 1000;
@@ -633,6 +661,8 @@ document.addEventListener('click', event => {
    return;
  }
  if (b.id === 'stretchSetup') {
+   recordInterval(session.pausedMs ?? (session.deadline - Date.now()));
+   session.recordedMs = 0;
    session.pausedMs = session.steps[session.index].sec * 1000;
    renderRun();
    $('stagePause').focus();
