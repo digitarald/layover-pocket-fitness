@@ -71,13 +71,10 @@ body.in-session > :is(header,main,footer) { display:none; }
 .stage.resting #stagePause, .stage.finished #stagePause { background:var(--pine); color:var(--paper); border-color:var(--pine); }
 .stage-sketch { width:clamp(2.9rem,9vw,4.1rem); height:auto; flex:none; object-fit:contain; filter:invert(1) sepia(.62); }
 .stage.resting .stage-sketch { filter:none; }
-.finish-sketch, .stage.finished .stage-sketch { display:none; }
-.stage.finished .finish-sketch { display:block; margin:0 0 1rem; width:clamp(9rem,45vw,14rem); height:auto; }
 .stage.finished #stageTitle { color:var(--pine); }
 
 @media(max-height:520px) and (orientation:landscape) {
   .stage-sketch { max-height:32px; }
-  .stage.finished .finish-sketch { grid-column:1/-1; width:auto; height:50px; margin-bottom:.4rem; }
 }
 
 .stage button.modify-action {
@@ -205,3 +202,11 @@ body.in-session > :is(header,main,footer) { display:none; }
   #stagePhase { font-size:.73rem; }
   .guide-tools { gap:0; }
 }
+
+.stage.finished .exercise-layout, .stage.finished .stage-head, .stage.finished .stage-route {display:none}
+#printPanel:not([hidden]) {display:flex;flex-direction:column;align-items:center;flex:1;min-height:0;overflow:auto;padding:clamp(.75rem,2vh,1.5rem) 0;text-align:center}
+#wallPrint {display:block;width:min(100%,29rem);height:auto;flex:none;margin:auto auto 0}
+.print-actions {display:flex;justify-content:center;gap:.6rem;margin:.85rem auto 0}
+#printStatus {margin:0 0 auto}
+.stage.finished .stage-foot {justify-content:center}
+.stage.finished .stage-buttons {width:min(100%,29rem);margin:auto}

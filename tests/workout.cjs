@@ -167,6 +167,29 @@ async function main() {
       assert.equal(await page.evaluate(() => updatePending && view === 'run'), true);
       await Promise.all([page.waitForEvent('load'), page.evaluate(() => end())]);
 
+      const print = await page.evaluate(async () => {
+        r=2;d=0;start();clearInterval(session.interval);
+        // Skip the warm-up and first work interval; only the squat gets time.
+        while(session.steps[session.index].id !== 'squat') {
+          session.pausedMs=session.steps[session.index].sec*1000;
+          nextInterval();
+        }
+        session.pausedMs=25000;
+        nextInterval();
+        while(view === 'run') {
+          session.pausedMs=session.steps[session.index].sec*1000;
+          nextInterval();
+        }
+        return document.getElementById('wallPrint').getAttribute('aria-label');
+      });
+      assert.match(print, /0:15 session time.*Pause squat, 0:15/);
+      assert.doesNotMatch(print, /hip hinge/i);
+      await page.locator('#printInk').click();
+      const download=page.waitForEvent('download');
+      await page.locator('#printSave').click();
+      assert.equal((await download).suggestedFilename(), 'layover-ground-control.png');
+      await page.locator('#stagePause').click();
+
       const cacheComplete = await page.evaluate(async () => {
         const resources = [...document.querySelectorAll('script[src],link[rel="stylesheet"]')]
           .map(el => el.src || el.href);
