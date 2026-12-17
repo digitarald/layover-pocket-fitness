@@ -1,0 +1,12 @@
+{
+  "name": "layover",
+  "private": true,
+  "workspaces": [
+    "apps/mobile"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit -p apps/mobile",
+    "mobile": "npm start -w apps/mobile"
+  }
+}

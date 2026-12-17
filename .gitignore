@@ -1,1 +1,12 @@
 /dist/design/planners/index.html
+node_modules/
+.expo/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/dist/
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+.env*.local
+apps/mobile/sounds/
