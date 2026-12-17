@@ -1,0 +1,68 @@
+name: iPhone Simulator preview
+on:
+  push:
+    branches: [preview/ios-simulator]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare the native iOS project
+        working-directory: apps/mobile
+        run: |
+          xcodebuild -version
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+      - name: Select an available iPhone
+        run: |
+          xcrun simctl list devices available
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [d for runtime, values in devices.items() if ".iOS-" in runtime for d in values if d["name"].startswith("iPhone")]
+          print(next((d for d in reversed(phones) if d["name"].endswith(" Pro")), phones[-1])["udid"])')
+          echo "SIM_UDID=$device" >> "$GITHUB_ENV"
+      - name: Build standalone simulator app
+        working-directory: apps/mobile/ios
+        env:
+          NODE_ENV: production
+        run: |
+          xcodebuild -workspace Layover.xcworkspace -scheme Layover -configuration Release \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO -quiet build
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphonesimulator/Layover.app"
+          test -s "$app/main.jsbundle"
+          codesign --force --deep --sign - "$app"
+          echo "SIM_APP=$app" >> "$GITHUB_ENV"
+          ditto -c -k --keepParent "$app" "$GITHUB_WORKSPACE/Layover-Simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Layover-Simulator
+          path: Layover-Simulator.zip
+          retention-days: 14
+      - name: Launch Layover on iPhone
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl install "$SIM_UDID" "$SIM_APP"
+          xcrun simctl launch "$SIM_UDID" com.digitarald.layover
+          sleep 12
+          xcrun simctl io "$SIM_UDID" screenshot Layover.png
+          xcrun simctl spawn "$SIM_UDID" launchctl list | grep -F com.digitarald.layover
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iPhone-screen
+          path: Layover.png
+          retention-days: 14
