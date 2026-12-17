@@ -122,3 +122,5 @@ const exercises = {
   "kneeSway": {title:"Bent-knee sways", target:"60 sec · alternate sides", cue:"Lie on your back with knees bent and feet planted. Let both knees drift gently to one side, return through center, then drift the other way. Keep your shoulders relaxed."},
   "kneeSway-easy": {title:"Small knee sways", target:"60 sec · alternate sides", cue:"Rest on your back with feet down. Let your knees tip just a little in each direction and breathe easily."},
 };
+
+if (typeof module !== 'undefined') module.exports = exercises;
