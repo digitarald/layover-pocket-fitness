@@ -154,3 +154,5 @@ const exerciseSketchAssets = Object.entries(sketchSheets).map(([file, tiles]) =>
   for (const [id, crop] of Object.entries(tiles)) exerciseSketches.set(id, {atlas, crop});
   return atlas;
 });
+
+if (typeof module !== 'undefined') module.exports = exerciseSketches;
