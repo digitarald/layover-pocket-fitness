@@ -93,5 +93,6 @@ export default function App() {
       }
     }
   }
+  if (screen.name === 'run') return renderScreen();
   return <SafeAreaView style={s.page}>{renderScreen()}</SafeAreaView>;
 }

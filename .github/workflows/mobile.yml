@@ -33,13 +33,23 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: |
+            17
+            21
+      - name: Use installed Java toolchains
+        # The RN Gradle plugin targets 17. Both JDKs are already provisioned above.
+        run: sed -i '/^plugins { id("org.gradle.toolchains.foojay-resolver-convention")/d' node_modules/@react-native/gradle-plugin/settings.gradle.kts
       - name: Generate Android project
         working-directory: apps/mobile
         run: npx expo prebuild --no-install --platform android
       - name: Build offline Android preview
         working-directory: apps/mobile/android
-        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=2
+        env:
+          NODE_ENV: production
+        run: >-
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+          -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64
+          --max-workers=2 --info
       - uses: actions/upload-artifact@v4
         with:
           name: layover-android-arm64-preview

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, BackHandler, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, ArrowRight, Image as Picture, Info, Pause, Play, SkipForward, SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react-native';
@@ -28,6 +29,9 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
   const next = session.steps[session.index + 1];
   const rest = !step.id;
   const move = rest ? next : step;
+  const phase = step.phase.replace('Stretch pass', 'Pass');
+  const upcoming = next?.namedSide && step.key === next.key
+    ? actionLabel(next, next.namedSide) : next?.title;
   const bg = rest ? pine : paper;
   const ink = rest ? paper : pine;
   const accent = rest ? apricot : clay;
@@ -35,7 +39,7 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
   const side = sideAt(step, seconds);
   const remaining = seconds + session.steps.slice(session.index + 1).reduce((sum, part) => sum + part.sec, 0);
   const size = Math.min(width - 44, 470);
-  const artHeight = Math.max(104, Math.min(height * .27, size * .7));
+  const artHeight = Math.max(96, Math.min(height * (height < 650 ? .22 : .27), size * .7));
   const showText = prefs.text || failed === move.id;
   const shift = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -58,14 +62,16 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
     return () => listener.remove();
   }, [pause]);
   const target = step.target?.replace(/^(\d+[–-]\d+)$/, '$1 reps');
-  return <View style={{ flex: 1, backgroundColor: bg }}>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: bg }}>
     {!paused && <Awake />}
     <StatusBar style={rest ? 'light' : 'dark'} />
-    <ScrollView contentContainerStyle={[s.content, { alignItems: 'center', justifyContent: 'space-between', gap: 6 }]}>
+    <ScrollView contentContainerStyle={[s.content, { alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingBottom: 4 }]}>
       <View style={{ width: '100%' }}>
         <View style={s.row}>
           <IconButton icon={X} label="End session" color={ink} onPress={() => { pause(); setEnding(true); }} />
-          <Text style={{ color: ink, fontSize: 16 }}>{paused ? 'Paused' : step.phase} · {fmt(remaining)} left</Text>
+          <Text style={[s.center, { flex: 1, color: ink, fontSize: width < 360 ? 14 : 16 }]}>
+            {paused ? 'Paused' : phase} · {fmt(remaining)} left
+          </Text>
           <IconButton icon={prefs.sound ? Volume2 : VolumeX} label={prefs.sound ? 'Mute sound' : 'Enable sound'}
             color={ink} onPress={() => setPrefs({ sound: !prefs.sound })} />
         </View>
@@ -97,26 +103,26 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
             onPress={() => { pause(); setEditing(move.key!); }} />
         </View>
       </Animated.View>
-      <View style={{ width: '100%', gap: 12 }}>
-        {ending ? <>
-          <Text style={[s.name, s.center, { color: ink }]}>End this workout?</Text>
-          <Button label="Keep workout" dark={rest} onPress={() => setEnding(false)} />
-          <Button label="Discard session" dark={rest} onPress={exit} />
-        </> : <>
-          <Text style={[s.center, { color: ink, fontSize: 16 }]}>{rest ? step.cue : next ? 'Next · ' + next.title : 'Last move'}</Text>
-          <View style={[s.row, { gap: 12 }]}>
-            <View style={{ flex: 1 }}><Button dark={rest} label={paused ? 'Resume' : 'Pause'}
-              icon={paused ? Play : Pause} onPress={paused ? resume : pause} /></View>
-            <IconButton icon={SkipForward} label={next ? 'Next interval' : 'Finish'} color={ink} onPress={skip} />
-          </View>
-        </>}
-      </View>
     </ScrollView>
+    <View style={[s.content, { flexGrow: 0, gap: 10, paddingTop: 4 }]}>
+      {ending ? <>
+        <Text style={[s.name, s.center, { color: ink }]}>End this workout?</Text>
+        <Button label="Keep workout" dark={rest} onPress={() => setEnding(false)} />
+        <Button label="Discard session" dark={rest} onPress={exit} />
+      </> : <>
+        <Text style={[s.center, { color: ink, fontSize: 16 }]}>{rest ? step.cue : next ? 'Next · ' + upcoming : 'Last move'}</Text>
+        <View style={[s.row, { gap: 12 }]}>
+          <View style={{ flex: 1 }}><Button dark={rest} label={paused ? 'Resume' : 'Pause'}
+            icon={paused ? Play : Pause} onPress={paused ? resume : pause} /></View>
+          <IconButton icon={SkipForward} label={next ? 'Next interval' : 'Finish'} color={ink} onPress={skip} />
+        </View>
+      </>}
+    </View>
     {!!editing && <Variations selection={session.selection} move={editing} close={() => setEditing('')}
       onChoose={index => {
         choose(editing, index);
         if (editing === 'push' && session.selection.routine === 0) setPrefs({ press: index });
         setEditing('');
       }} />}
-  </View>;
+  </SafeAreaView>;
 }
