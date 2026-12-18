@@ -18,7 +18,7 @@
 <footer><b id="name"></b><p id="note"></p><p id="printStatus" role="status"></p></footer>
 <button id="printInk" hidden></button><button id="printSave" hidden></button>
 </main>
-<script src="../../exercise-sketches.js"></script><script src="../../exercises.js"></script><script src="../../wall-print.js"></script>
+<script src="../../exercise-sketches.js"></script><script src="../../exercises.js"></script><script src="wall-print.js"></script>
 <script>
 const $=id=>document.getElementById(id),fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const paths={ink:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',save:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',share:'<path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};

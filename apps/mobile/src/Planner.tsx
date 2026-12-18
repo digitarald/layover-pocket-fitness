@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { durations, fmt, options, plan, variations, type Selection } from './engine';
 import { covers, Sketch } from './Sketch';
 import { Button, Header, IconButton, clay, feedback, paper, pine, s, wash } from './ui';
-import exercises from '../../../dist/exercises.js';
+import exercises from '../../../packages/content/exercises.js';
 
 export function Home({ selection, choose, start, preview, history, settings, repeat }: {
   selection: Selection; choose: (routine: number, duration: number) => void;
@@ -14,43 +14,53 @@ export function Home({ selection, choose, start, preview, history, settings, rep
 }) {
   const { routine, duration } = selection;
   const { width, height } = useWindowDimensions();
-  const art = Math.min(104, width * .25, height * .115);
-  return <ScrollView contentContainerStyle={s.content}>
+  const wide = width >= 850;
+  const art = wide ? 108 : Math.min(104, width * .25, height * .115);
+  return <ScrollView contentContainerStyle={[s.content, wide && { maxWidth: 1060, justifyContent: 'center', gap: 16 }]}>
     <Header title="Layover.">
       <IconButton label="Collection" icon={BookOpen} onPress={history} />
       <IconButton label="Settings" icon={Settings} onPress={settings} />
     </Header>
-    <View style={{ backgroundColor: wash, padding: 16, borderRadius: 16 }}>
-      <Text style={s.name}>How much time do you have?</Text>
-      <View style={[s.row, { marginTop: 12 }]}>
-        {durations.map((value, i) => <Pressable key={value} accessibilityRole="button"
-          accessibilityLabel={value + ' minutes'} accessibilityState={{ selected: duration === i }}
-          onPress={() => choose(routine, i)}
-          style={state => [s.icon, { width: '24%', borderRadius: 12, backgroundColor: duration === i ? pine : wash }, feedback(state)]}>
-          <Text style={{ fontFamily: 'Countdown', fontSize: 32, color: duration === i ? paper : pine }}>{value}</Text>
+    <View style={wide ? { flexDirection: 'row', gap: 36 } : { flexGrow: 1 }}>
+      <View style={[{ backgroundColor: wash, padding: 16, borderRadius: 16 },
+        wide && { width: '45%', justifyContent: 'space-between', padding: 28 }]}>
+        <Text style={wide ? s.title : s.name}>How much time do you have?</Text>
+        {wide && <Image source={covers[options[routine].art]} contentFit="contain"
+          style={{ width: '100%', height: 220 }} />}
+        <View style={[s.row, { marginTop: 12 }]}>
+          {durations.map((value, i) => <Pressable key={value} accessibilityRole="button"
+            accessibilityLabel={value + ' minutes'} accessibilityState={{ selected: duration === i }}
+            onPress={() => choose(routine, i)}
+            style={state => [s.icon, { width: '24%', borderRadius: 12, backgroundColor: duration === i ? pine : wash }, feedback(state)]}>
+            <Text style={{ fontFamily: 'Countdown', fontSize: 32, color: duration === i ? paper : pine }}>{value}</Text>
+          </Pressable>)}
+        </View>
+      </View>
+      <View style={wide ? { flex: 1 } : { flexGrow: 1, paddingVertical: 8 }}>
+        {options.map((item, i) => <Pressable key={item.art} accessibilityRole="button"
+          accessibilityState={{ selected: routine === i }} onPress={() => choose(i, duration)}
+          style={state => [s.row, s.rule, { flexGrow: 1, paddingVertical: 10, gap: 10 }, feedback(state)]}>
+          <Image source={covers[item.art]} contentFit="contain" style={{ width: art, height: art * .74 }} />
+          <View style={{ flex: 1 }}>
+            <Text style={[s.name, routine === i && { color: clay }]}>{item.name}</Text>
+            <Text style={[s.note, { fontSize: 14, lineHeight: 18 }]}>{item.desc}</Text>
+          </View>
+          <View style={{ width: 23, height: 23, borderRadius: 12, borderWidth: 1, borderColor: routine === i ? clay : '#ae9e89',
+            backgroundColor: routine === i ? clay : paper, alignItems: 'center', justifyContent: 'center' }}>
+            {routine === i && <Check size={16} color={paper} />}
+          </View>
         </Pressable>)}
       </View>
     </View>
-    <View style={{ flexGrow: 1, paddingVertical: 8 }}>
-      {options.map((item, i) => <Pressable key={item.art} accessibilityRole="button"
-        accessibilityState={{ selected: routine === i }} onPress={() => choose(i, duration)}
-        style={state => [s.row, s.rule, { flexGrow: 1, paddingVertical: 10, gap: 10 }, feedback(state)]}>
-        <Image source={covers[item.art]} contentFit="contain" style={{ width: art, height: art * .74 }} />
-        <View style={{ flex: 1 }}>
-          <Text style={[s.name, routine === i && { color: clay }]}>{item.name}</Text>
-          <Text style={[s.note, { fontSize: 14, lineHeight: 18 }]}>{item.desc}</Text>
-        </View>
-        <View style={{ width: 23, height: 23, borderRadius: 12, borderWidth: 1, borderColor: routine === i ? clay : '#ae9e89',
-          backgroundColor: routine === i ? clay : paper, alignItems: 'center', justifyContent: 'center' }}>
-          {routine === i && <Check size={16} color={paper} />}
-        </View>
-      </Pressable>)}
+    <View style={wide && [s.row, { gap: 36 }]}>
+      <View style={[s.row, wide && { flex: 1 }, !repeat && { justifyContent: 'center' }]}>
+        <Pressable accessibilityRole="button" style={s.icon} onPress={preview}><Text style={s.link}>View routine</Text></Pressable>
+        {repeat && <Pressable accessibilityRole="button" style={s.icon} onPress={repeat}><Text style={s.link}>Repeat last</Text></Pressable>}
+      </View>
+      <View style={wide && { width: '45%' }}>
+        <Button label={'Start ' + durations[duration] + ' min'} icon={Play} onPress={start} />
+      </View>
     </View>
-    <View style={[s.row, !repeat && { justifyContent: 'center' }]}>
-      <Pressable accessibilityRole="button" style={s.icon} onPress={preview}><Text style={s.link}>View routine</Text></Pressable>
-      {repeat && <Pressable accessibilityRole="button" style={s.icon} onPress={repeat}><Text style={s.link}>Repeat last</Text></Pressable>}
-    </View>
-    <Button label={'Start ' + durations[duration] + ' min'} icon={Play} onPress={start} />
   </ScrollView>;
 }
 

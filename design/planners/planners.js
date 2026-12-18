@@ -12,6 +12,14 @@
     ['side-reach', 'Seated side reach']
   ];
   const main = document.querySelector('main');
+  const {options, durations, stretchRoutine, stretchPasses, rounds, fmt, makePlan: schedule} = createPlanner(exercises);
+  let r = 0, d = 1;
+  const $ = id => document.getElementById(id);
+  const current = () => options[r];
+  const list = () => current().sets[d];
+  const makePlan = () => schedule({routine: current(), duration: d, floor: r === 1, choices: new Map()});
+  const chosen = key => makePlan().find(step => step.key === key);
+  const icon = name => '<svg class="icon" aria-hidden="true"><use href="#icon-'+name+'"></use></svg>';
   const landing = main.innerHTML;
   const nav = document.querySelector('header nav');
   nav.innerHTML = '<label class="design-menu">Design <select id="designChoice" aria-label="Compare planner designs">' +
@@ -99,7 +107,13 @@
     if (design==='time') {
       main.className = 'landing';
       main.innerHTML = landing;
-      home();
+      $('durationClock').textContent = durations[d]+':00';
+      $('plannerSketch').src = './art/'+current().art+'.webp';
+      $('minuteScale').innerHTML = Array.from({length:30}, (_,i) => '<i class="'+(i < durations[d] ? 'chosen ' : '')+((i+1)%5 ? '' : 'major')+'"></i>').join('');
+      $('times').innerHTML = durations.map((min,i) => '<button data-duration="'+i+'" aria-pressed="'+(d===i)+'">'+min+' min</button>').join('');
+      $('cards').innerHTML = options.map((item,i) => '<button class="routine-row" data-routine="'+i+'" aria-pressed="'+(i===r)+'"><img alt="" src="./art/'+item.art+'.webp"><span class="routine-copy"><strong>'+item.name+'</strong><small>'+item.desc+'</small></span><span class="routine-check">'+(i===r ? icon('check') : '')+'</span></button>').join('');
+      $('sessionName').textContent = current().name;
+      $('sessionDetails').textContent = durations[d]+' min · '+details();
     }
     if (design==='movement') main.innerHTML = movementFirst();
     if (design==='session') main.innerHTML = timeline();
@@ -108,6 +122,10 @@
   main.addEventListener('click',event=>{
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.dataset.act) {
+      location.href = new URL('?routine='+r+'&duration='+d+'&action='+button.dataset.act, document.baseURI);
+      return;
+    }
     if (button.hasAttribute('data-phase')) {
       const phase = +button.dataset.phase;
       highlighted = highlighted===phase ? null : phase;
@@ -122,7 +140,7 @@
     }
     if ((control==='data-duration' && d===value) || (control==='data-routine' && r===value && design!=='movement')) return;
     if (control==='data-duration') d=value;
-    else { if (r !== value) choices.clear(); r=value; }
+    else r=value;
     highlighted=null;
     render();
     main.querySelector('['+control+'="'+value+'"]').focus({preventScroll:true});
@@ -142,7 +160,4 @@
     window.scrollTo(0,0);
   });
   render();
-
-  // Keep the optional review assets offline only for browsers that open a review.
-  if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage('cache-planner-review'));
 })();

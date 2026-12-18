@@ -17,7 +17,7 @@
 
 @font-face {
   font-family: 'Layover clock';
-  src: url('fonts/countdown.ttf') format('truetype');
+  src: url('../../fonts/countdown.ttf') format('truetype');
   font-weight: 600;
   font-display: swap;
 }

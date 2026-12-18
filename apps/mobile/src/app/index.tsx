@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Platform, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DeviceSettings } from '../DeviceSettings';
+import { launchSelection, clearLaunch } from '../launch';
+import { Guide } from '../Guide';
+import { unlockAudio } from '../useCues';
 import { begin, printEntries, type Selection, type Session } from '../engine';
 import { checkpoint, collection, finish, preferences, restore, save, selection, type Preferences, type Print } from '../library';
 import { Home, Preview } from '../Planner';
@@ -20,6 +24,19 @@ export default function App() {
   const [screen, navigate] = useState<Screen>(initial);
   const [prefs, setPrefs] = useState(preferences);
   const [draft, setDraft] = useState(() => selection(prefs));
+  useEffect(() => {
+    const launch = launchSelection(draft);
+    if (!launch) return;
+    clearLaunch();
+    if (screen.name === 'run') return;
+    const { routine, duration, view, choices } = launch;
+    const next = update({ routine, duration });
+    const input = { ...selection(next), choices, floor: launch.floor ?? next.floor[routine] };
+    setDraft(input);
+    if (view === 'preview') navigate({ name: 'preview' });
+    if (view === 'guide') navigate({ name: 'settings' });
+    if (view === 'start') start(input);
+  }, []);
   function update(patch: Partial<Preferences>) {
     const next = { ...prefs, ...patch };
     setPrefs(next);
@@ -41,6 +58,7 @@ export default function App() {
     return () => event.remove();
   });
   function start(input: Selection) {
+    if (prefs.sound) unlockAudio();
     const session = begin(input);
     const floor = prefs.floor.slice();
     floor[input.routine] = !input.floor;
@@ -65,17 +83,17 @@ export default function App() {
       case 'collection': return <Collection back={back} open={print => navigate({ name: 'print', print, fresh: false })} />;
       case 'settings': return <ScrollView contentContainerStyle={s.content}>
         <Header title="Settings" back={back} />
-        {(['sound', 'haptics', 'text'] as const).map(key => {
-          const label = { sound: 'Singing bowls', haptics: 'Haptic cues', text: 'Show instructions first' }[key];
+        {(['sound', 'text'] as const).map(key => {
+          const label = { sound: 'Singing bowls', text: 'Show instructions first' }[key];
           return <View key={key} style={[s.row, s.rule, { paddingVertical: 16 }]}>
             <Text style={[s.name, { flex: 1 }]}>{label}</Text>
             <Switch accessibilityLabel={label} value={prefs[key]} trackColor={{ true: clay }}
               onValueChange={value => { update({ [key]: value }); }} />
           </View>;
         })}
+        <DeviceSettings haptics={prefs.haptics} change={haptics => { update({ haptics }); }} />
         <Text style={[s.note, { marginTop: 24 }]}>Workouts pause when you leave Layover. Your prints and settings are saved on this device.</Text>
-        <Text style={[s.name, { marginTop: 24 }]}>Training on the road</Text>
-        <Text style={s.note}>Reps are targets. Aim to finish each set with two good reps left. Pause for extra recovery or use the sliders to choose an easier variation.</Text>
+        <Guide />
       </ScrollView>;
       case 'preview': return <Preview selection={draft} back={back} start={() => start(draft)}
         change={(key, index) => {
