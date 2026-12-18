@@ -1,6 +1,6 @@
 // Illustrative, fully completed 10-minute sessions from the planner.
 const samples = {
-  strength: {name:'Ground Control', moves:['hinge','squat','bridge','reverseCrunch'], unit:'moves', passes:'2 rounds',
+  strength: {name:'Legs & Core', moves:['hinge','squat','bridge','reverseCrunch'], unit:'moves', passes:'2 rounds',
     phases:[['Warm-up',90,'Three easy movements to get going.'],['Strength',320,'Eight 40-second sets across four movements.'],['Recovery',130,'Seven breaks and setup intervals between sets.'],['Cooldown',60,'Easy walking and supported ankle rocks.']]},
   stretch: {name:'Stretches', moves:['calfStretch','shoulderStretch','sideReach','hipFlexor','figureFour'], unit:'stretches', passes:'2 passes',
     phases:[['Standing',360,'Calves, shoulders and side reaches. Two passes on both sides.'],['Floor',240,'Hip flexors and reclined figure fours. Two passes on both sides.']]}

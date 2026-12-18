@@ -58,6 +58,6 @@ more.innerHTML=icon('more');more.onclick=()=>{menu.hidden=!menu.hidden;more.setA
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();more.focus()}});
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!more.contains(e.target))closeMenu()});
 for(const tile of exerciseSketches.values()) tile.atlas=new URL('../../'+tile.atlas,location.href).href;
-wallPrint('Ground Control',600000,['hinge','squat','bridge','reverseCrunch'].map(id=>({id,title:exercises[id].title,ms:80000})),false);
+wallPrint('Legs & Core',600000,['hinge','squat','bridge','reverseCrunch'].map(id=>({id,title:exercises[id].title,ms:80000})),false);
 window.addEventListener('hashchange',refresh);refresh();
 </script></body></html>

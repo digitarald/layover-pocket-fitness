@@ -25,26 +25,26 @@ function createPlanner(exercises) {
   function stretchBlocks(keys) {
     return [keys.filter(key => standingStretches.has(key)), keys.filter(key => !standingStretches.has(key))];
   }
-  const stretchRoutine = {name:"Stretches", desc:"Cool down after a workout or settle in for bed.", art:"stretches", sets:[
+  const stretchRoutine = {name:"Stretches", desc:"Cool down or unwind before bed.", art:"stretches", sets:[
      ["calfStretch", "shoulderStretch", "sideReach", "hipFlexor", "figureFour"],
      ["calfStretch", "shoulderStretch", "chestStretch", "sideReach", "hipFlexor", "hamstringStretch", "figureFour", "butterfly"],
      ["calfStretch", "shoulderStretch", "chestStretch", "hipFlexor", "childPose", "sideReach", "openBook", "hamstringStretch", "figureFour", "butterfly", "kneeSway"],
      ["calfStretch", "quadStretch", "innerThigh", "chestStretch", "shoulderStretch", "tricepsStretch", "forearmStretch", "hipFlexor", "childPose", "neckStretch", "sideReach", "openBook", "hamstringStretch", "figureFour", "butterfly", "kneeSway"]
    ]};
   const options=[
-   {name:"Full Body Transit",desc:"A balanced circuit from shoulders to soles.",art:"full-body",sets:[
+   {name:"Full Body",desc:"Squats, rows and push-ups.",art:"full-body",sets:[
      ["squat", "row", "push", "reverseCrunch"],
      ["squat", "row", "climber", "bridge", "push", "reverseCrunch"],
      ["squat", "row", "climber", "bridge", "swimmer", "reachThrough", "reverseCrunch", "push"],
      ["hinge", "row", "squat", "wallSlide", "lungeDrive", "climber", "swimmer", "reachThrough", "push", "reverseCrunch", "bridge", "plankLift"]
    ]},
-   {name:"Upper Deck",desc:"Push, pull, and build shoulder control.",art:"upper-body",sets:[
+   {name:"Upper Body",desc:"Chest, back and shoulders.",art:"upper-body",sets:[
      ["push", "row", "swimmer", "bicycle"],
      ["pike", "bicycle", "push", "row", "side", "swimmer"],
      ["pike", "bicycle", "swimmer", "curl", "push", "row", "side", "rowHold"],
      ["pike", "bicycle", "wallSlide", "tricepsPress", "side", "rowHold", "push", "row", "swimmer", "curl", "scapPush", "kneeTuck"]
    ]},
-   {name:"Ground Control",desc:"Single-leg strength and a steady core.",art:"legs-core",sets:[
+   {name:"Legs & Core",desc:"Single-leg strength and balance.",art:"legs-core",sets:[
      ["hinge", "squat", "bridge", "reverseCrunch"],
      ["hinge", "toeRaise", "lungeDrive", "calf", "bridge", "reverseCrunch"],
      ["hinge", "toeRaise", "lungeDrive", "calf", "halfSquat", "reachThrough", "bridge", "reverseCrunch"],

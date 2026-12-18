@@ -38,6 +38,16 @@ async function verify(browser) {
 
   await page.goto(url);
   await button('Settings').waitFor();
+  assert.equal(await page.title(), 'Layover — Workouts on the go');
+  for (const name of ['Full Body', 'Upper Body', 'Legs & Core', 'Stretches']) {
+    await text(name).waitFor();
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForFunction(() => {
+    const start = document.querySelector('[aria-label="Start 15 min"]');
+    return window.innerWidth === 320 && start && start.getBoundingClientRect().bottom <= window.innerHeight;
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await page.evaluate(() => {
     localStorage.setItem('layover:sound', 'off');
@@ -53,10 +63,11 @@ async function verify(browser) {
   await click('Back');
   await click('View routine');
   await text('Kneeling tempo push-up').waitFor();
+  await button('Start 15 min').waitFor();
   await click('Back');
   await click('10 minutes');
   assert.equal((await record('settings.v1')).floor[0], true);
-  await text('Ground Control').click();
+  await text('Legs & Core').click();
   await click('Start 10 min');
   await click('Show sketch');
   await click('Enable sound');
@@ -87,6 +98,7 @@ async function verify(browser) {
   while (await button('Next interval').count()) await click('Next interval');
   await click('Finish');
   await text('Nicely done.').waitFor();
+  await text('Legs & Core').waitFor();
   assert.equal(await record('active.v1'), null);
   const [print] = await record('prints.v1');
   assert.deepEqual(print.entries.map(entry => entry.id), ['hinge']);
@@ -94,27 +106,27 @@ async function verify(browser) {
   const downloading = page.waitForEvent('download');
   await click('Save PNG');
   const download = await downloading;
-  assert.equal(download.suggestedFilename(), 'layover-ground-control.png');
+  assert.equal(download.suggestedFilename(), 'layover-legs-core.png');
   const png = readFileSync(await download.path());
   assert.equal(png.toString('ascii', 1, 4), 'PNG');
   assert.ok(png.length > 10000);
-  await click('Choose another routine');
-  await click('Collection');
-  await text('Ground Control').click();
+  await click('Back to workouts');
+  await click('Workout history');
+  await text('Legs & Core').click();
   await click('Repeat workout');
-  await click('End session');
-  await click('Discard session');
-  await click('Collection');
+  await click('End workout');
+  await click('Discard workout');
+  await click('Workout history');
   page.once('dialog', dialog => dialog.accept());
   await click('Delete all prints');
-  await text('Your first print is one workout away.').waitFor();
+  await text('Finish a workout to see your first print.').waitFor();
   await click('Back');
   await text('Stretches').click();
   await click('Start 10 min');
   await click('Set up for the full stretch');
   assert.equal((await record('active.v1')).left, 30000);
-  await click('End session');
-  await click('Discard session');
+  await click('End workout');
+  await click('Discard workout');
   assert.deepEqual(errors, []);
   await page.close();
 }

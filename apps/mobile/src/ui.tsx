@@ -41,7 +41,14 @@ export function Button({ label, onPress, icon: Icon, dark }: {
   </Pressable>;
 }
 
-export function Header({ title, back, children }: { title: string; back?: () => void; children?: ReactNode }) {
+export function Wordmark({ accent = clay, tagline = false }: { accent?: string; tagline?: boolean }) {
+  return <Text style={{ fontFamily: serif }}>
+    Layover<Text style={{ color: accent }}>.</Text>
+    {tagline && <Text style={{ fontSize: 15, fontStyle: 'italic', color: clay, letterSpacing: 0 }}>{'\u2002'}Workouts on the go</Text>}
+  </Text>;
+}
+
+export function Header({ title, back, children }: { title: ReactNode; back?: () => void; children?: ReactNode }) {
   return <View style={[s.row, { minHeight: 62 }]}>
     {back && <View style={{ marginLeft: -12 }}><IconButton label="Back" onPress={back} icon={ArrowLeft} /></View>}
     <Text accessibilityRole="header" style={[s.title, { flex: 1, fontSize: 29 }]}>{title}</Text>

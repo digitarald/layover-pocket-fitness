@@ -1,6 +1,6 @@
-# Layover
+# Layover · Workouts on the go
 
-Equipment-free strength and stretching sessions for travel. Choose a routine and duration, then follow the built-in interval timer.
+Choose 10, 15, 20 or 30 minutes for a guided strength workout or stretch. All you need is a little floor space. Layover works offline at home, at the gym or on the road.
 
 [Open Layover](https://digitarald.github.io/layover-pocket-fitness/)
 

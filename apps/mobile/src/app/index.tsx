@@ -92,7 +92,7 @@ export default function App() {
           </View>;
         })}
         <DeviceSettings haptics={prefs.haptics} change={haptics => { update({ haptics }); }} />
-        <Text style={[s.note, { marginTop: 24 }]}>Workouts pause when you leave Layover. Your prints and settings are saved on this device.</Text>
+        <Text style={[s.note, { marginTop: 24 }]}>Your workout pauses when you leave Layover. Your history and settings stay on this device.</Text>
         <Guide />
       </ScrollView>;
       case 'preview': return <Preview selection={draft} back={back} start={() => start(draft)}
