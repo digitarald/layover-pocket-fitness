@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { durations, fmt, options, plan, variations, type Selection } from './engine';
 import { covers, Sketch } from './Sketch';
 import { Button, Header, IconButton, clay, feedback, paper, pine, s, wash } from './ui';
-import exercises from '../../../dist/exercises.js';
+import exercises from '../../../packages/content/exercises.js';
 
 export function Home({ selection, choose, start, preview, history, settings, repeat }: {
   selection: Selection; choose: (routine: number, duration: number) => void;

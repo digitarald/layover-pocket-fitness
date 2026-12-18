@@ -1,4 +1,4 @@
-import planner from '../../dist/planner.js';
+import planner from '../content/planner.js';
 
 export type Selection = {
   routine: number;

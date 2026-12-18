@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { advance, begin, cueBetween, durations, modify, options, printEntries, variations } from '../packages/engine/session.ts';
-import sketches from '../dist/exercise-sketches.js';
+import sketches from '../packages/content/exercise-sketches.js';
 
 const ground = { routine: 2, duration: 0, floor: false, choices: {} };
 test('all durations and variations finish on time with complete artwork', () => {

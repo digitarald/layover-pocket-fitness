@@ -7,6 +7,8 @@
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit -p apps/mobile",
-    "mobile": "npm start -w apps/mobile"
+    "mobile": "npm start -w apps/mobile",
+    "build:web": "node scripts/build-web.mjs",
+    "web": "npm start -w apps/mobile -- --web"
   }
 }

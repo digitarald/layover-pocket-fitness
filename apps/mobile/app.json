@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "icon": "../../dist/icons/layover-512.png",
+    "icon": "../../packages/content/icons/layover-512.png",
     "ios": { "bundleIdentifier": "com.digitarald.layover", "supportsTablet": false },
     "android": {
       "package": "com.digitarald.layover",
