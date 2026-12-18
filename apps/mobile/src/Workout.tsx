@@ -3,9 +3,10 @@ import { AccessibilityInfo, Animated, BackHandler, Platform, ScrollView, Text, V
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, ArrowRight, Image as Picture, Info, Pause, Play, SkipForward, SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Image as Picture, Info, Pause, Play, SkipForward, TimerReset, SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react-native';
 import { actionLabel, fmt, sideAt, type Session } from './engine';
 import type { Preferences } from './library';
+import { unlockAudio } from './useCues';
 import { useWorkout } from './useWorkout';
 import { Sketch } from './Sketch';
 import { Variations } from './Planner';
@@ -20,7 +21,7 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
   initial: Session; restored: boolean; prefs: Preferences; setPrefs: (patch: Partial<Preferences>) => void;
   complete: (session: Session) => void; exit: () => void;
 }) {
-  const { session, paused, pause, resume, choose, skip } = useWorkout(initial, restored, prefs, complete);
+  const { session, paused, pause, resume, choose, setup, skip } = useWorkout(initial, restored, prefs, complete);
   const [editing, setEditing] = useState('');
   const [ending, setEnding] = useState(false);
   const [failed, setFailed] = useState('');
@@ -73,7 +74,10 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
             {paused ? 'Paused' : phase} · {fmt(remaining)} left
           </Text>
           <IconButton icon={prefs.sound ? Volume2 : VolumeX} label={prefs.sound ? 'Mute sound' : 'Enable sound'}
-            color={ink} onPress={() => setPrefs({ sound: !prefs.sound })} />
+            color={ink} onPress={() => {
+              if (!prefs.sound) unlockAudio();
+              setPrefs({ sound: !prefs.sound });
+            }} />
         </View>
         <View style={{ height: 3, backgroundColor: rest ? '#476354' : wash }}>
           <View style={{ height: 3, backgroundColor: accent, width: (100 * session.elapsed / (session.elapsed + remaining * 1000)) + '%' }} />
@@ -99,6 +103,8 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
         <View style={[s.row, { gap: 16 }]}>
           <IconButton label={prefs.text ? 'Show sketch' : 'Show instructions'} icon={prefs.text ? Picture : Info}
             color={ink} onPress={() => setPrefs({ text: !prefs.text })} />
+          {session.selection.routine === 3 && !paused &&
+            <IconButton label="Set up for the full stretch" icon={TimerReset} color={ink} onPress={setup} />}
           <IconButton label="Modify exercise" icon={SlidersHorizontal} color={ink}
             onPress={() => { pause(); setEditing(move.key!); }} />
         </View>

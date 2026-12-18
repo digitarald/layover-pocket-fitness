@@ -1,8 +1,7 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, FlatList, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { Check, ChevronRight, RotateCcw, Share, Trash2 } from 'lucide-react-native';
-import { captureRef } from 'react-native-view-shot';
-import * as Sharing from 'expo-sharing';
+import { FlatList, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Check, Download, ChevronRight, RotateCcw, Share, Trash2 } from 'lucide-react-native';
+import { confirmDelete, download, sharePrint } from './share';
 import { fmt, options } from './engine';
 import { collection, save, type Print } from './library';
 import { Sketch } from './Sketch';
@@ -13,10 +12,7 @@ const time = (ms: number) => fmt(Math.floor(ms / 1000));
 export function Collection({ back, open }: { back: () => void; open: (print: Print) => void }) {
   const [prints, setPrints] = useState(collection);
   function clear() {
-    Alert.alert('Delete all prints?', 'This removes your workout history from this device.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => { if (save('prints.v1', [])) setPrints([]); } },
-    ]);
+    confirmDelete(() => { if (save('prints.v1', [])) setPrints([]); });
   }
   return <FlatList contentContainerStyle={s.content} data={prints} keyExtractor={item => String(item.started)}
     ListHeaderComponent={<Header title="Collection" back={back}>
@@ -45,6 +41,7 @@ export function Poster({ print, back, repeat, fresh }: {
 }) {
   const [ink, setInk] = useState(print.selection.routine === 3 ? navy : pine);
   const [loaded, setLoaded] = useState(new Set<string>());
+  const [shareError, setShareError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const canvas = useRef<ComponentRef<typeof View>>(null);
@@ -54,12 +51,11 @@ export function Poster({ print, back, repeat, fresh }: {
   async function share() {
     if (busy) return;
     setBusy(true);
+    setShareError(false);
     try {
-      if (!await Sharing.isAvailableAsync()) throw new Error('Sharing unavailable');
-      const uri = await captureRef(canvas, { format: 'png', result: 'tmpfile' });
-      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png' });
+      await sharePrint(canvas, options[print.selection.routine].name);
     } catch {
-      Alert.alert('Couldn’t share the print', 'Try again when device sharing is available.');
+      setShareError(true);
     } finally {
       setBusy(false);
     }
@@ -92,10 +88,11 @@ export function Poster({ print, back, repeat, fresh }: {
             {color === ink && <Check size={16} color={paper} />}
           </View>
         </Pressable>)}</View>
-        <IconButton color={paper} icon={Share} label="Share workout print" onPress={share}
+        <IconButton color={paper} icon={download ? Download : Share} label={download ? 'Save PNG' : 'Share workout print'} onPress={share}
           disabled={busy || loaded.size !== print.entries.length} />
       </View>
     </View>
+    {shareError && <Text accessibilityRole="alert" style={s.note}>Couldn’t export the print. Try again.</Text>}
     {failed && <Text style={s.note}>Reopen this print to retry loading the illustrations.</Text>}
     <View style={{ marginTop: 18 }}>
       <Button label={fresh ? 'Choose another routine' : 'Repeat workout'} icon={fresh ? undefined : RotateCcw}
