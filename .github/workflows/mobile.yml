@@ -4,7 +4,6 @@ on:
     paths:
       - 'apps/mobile/**'
       - 'packages/**'
-      - 'dist/**'
       - 'package*.json'
       - 'tests/*.test.mjs'
       - '.github/workflows/mobile.yml'

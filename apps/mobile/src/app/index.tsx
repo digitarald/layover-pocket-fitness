@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Platform, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DeviceSettings } from '../DeviceSettings';
+import { launchSelection, clearLaunch } from '../launch';
 import { Guide } from '../Guide';
 import { unlockAudio } from '../useCues';
 import { begin, printEntries, type Selection, type Session } from '../engine';
@@ -23,6 +24,19 @@ export default function App() {
   const [screen, navigate] = useState<Screen>(initial);
   const [prefs, setPrefs] = useState(preferences);
   const [draft, setDraft] = useState(() => selection(prefs));
+  useEffect(() => {
+    const launch = launchSelection(draft);
+    if (!launch) return;
+    clearLaunch();
+    if (screen.name === 'run') return;
+    const { routine, duration, view, choices } = launch;
+    const next = update({ routine, duration });
+    const input = { ...selection(next), choices, floor: launch.floor ?? next.floor[routine] };
+    setDraft(input);
+    if (view === 'preview') navigate({ name: 'preview' });
+    if (view === 'guide') navigate({ name: 'settings' });
+    if (view === 'start') start(input);
+  }, []);
   function update(patch: Partial<Preferences>) {
     const next = { ...prefs, ...patch };
     setPrefs(next);

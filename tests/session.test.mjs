@@ -9,6 +9,27 @@ test('all durations and variations finish on time with complete artwork', () => 
     for (const [duration, minutes] of durations.entries()) {
       for (const floor of [true, false]) {
         const session = begin({ routine, duration, floor, choices: {} });
+        const { steps } = session;
+        assert.equal(steps.reduce((sum, step) => sum + step.sec, 0), minutes * 60);
+        for (const [i, step] of steps.entries()) {
+          assert.ok((!step.id || sketches.has(step.id)) && step.sec > 0, step.title);
+          if (step.namedSide?.startsWith('Left')) {
+            assert.equal(steps[i+1].key, step.key);
+            assert.equal(steps[i+1].namedSide, step.namedSide.replace('Left','Right'));
+            assert.equal(steps[i+1].sec, step.sec);
+          }
+        }
+        if (routine === 3 && duration === 1) {
+          assert.deepEqual([...new Set(steps.map(step => step.key))],
+            ['calfStretch','shoulderStretch','chestStretch','sideReach','hipFlexor','hamstringStretch','figureFour','butterfly']);
+          assert.equal(steps.filter(step => step.key === 'hamstringStretch').length, 4);
+        }
+        if (routine < 3) {
+          const cooldown = steps.filter(step => step.phase === 'Cooldown');
+          const [first, second] = [['sideReach','rockBack'],['armSweep','chestStretch'],['ankleRock','standingHip']][routine];
+          assert.deepEqual([...new Set(cooldown.map(step => step.key))], duration ? ['walk', first, second] : ['walk', first]);
+          assert.equal(cooldown.reduce((sum, step) => sum + step.sec, 0), [60,90,90,150][duration]);
+        }
         const total = minutes * 60000;
         for (const {key} of session.steps) {
           if (!key) continue;
