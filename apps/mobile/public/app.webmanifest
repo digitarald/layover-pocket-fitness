@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Layover — Travel workouts",
+  "name": "Layover — Workouts on the go",
   "short_name": "Layover",
-  "description": "Equipment-free strength and stretching sessions for travel.",
+  "description": "Guided strength workouts and stretches in 10 to 30 minutes. No equipment needed. Works offline.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

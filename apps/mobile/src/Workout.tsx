@@ -46,7 +46,7 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
   const shift = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     let active = true;
-    const animation = Animated.timing(shift, { toValue: 0, duration: 280, useNativeDriver: true });
+    const animation = Animated.timing(shift, { toValue: 0, duration: 280, useNativeDriver: Platform.OS !== 'web' });
     AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
       if (!active || reduced) return;
       shift.setValue(14);
@@ -71,7 +71,7 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
       wide && { maxWidth: 1060 }]}>
       <View style={{ width: '100%' }}>
         <View style={s.row}>
-          <IconButton icon={X} label="End session" color={ink} onPress={() => { pause(); setEnding(true); }} />
+          <IconButton icon={X} label="End workout" color={ink} onPress={() => { pause(); setEnding(true); }} />
           <Text style={[s.center, { flex: 1, color: ink, fontSize: width < 360 ? 14 : 16 }]}>
             {paused ? 'Paused' : phase} · {fmt(remaining)} left
           </Text>
@@ -118,8 +118,8 @@ export function Workout({ initial, restored, prefs, setPrefs, complete, exit }: 
     <View style={[s.content, { flexGrow: 0, gap: 10, paddingTop: 4 }]}>
       {ending ? <>
         <Text style={[s.name, s.center, { color: ink }]}>End this workout?</Text>
-        <Button label="Keep workout" dark={rest} onPress={() => setEnding(false)} />
-        <Button label="Discard session" dark={rest} onPress={exit} />
+        <Button label="Cancel" dark={rest} onPress={() => setEnding(false)} />
+        <Button label="Discard workout" dark={rest} onPress={exit} />
       </> : <>
         <Text style={[s.center, { color: ink, fontSize: 16 }]}>{rest ? step.cue : next ? 'Next · ' + upcoming : 'Last move'}</Text>
         <View style={[s.row, { gap: 12 }]}>

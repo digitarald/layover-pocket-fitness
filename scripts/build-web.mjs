@@ -15,6 +15,7 @@ const entry = join(output, 'index.html');
 const manifest = JSON.parse(readFileSync(join(output, 'app.webmanifest'), 'utf8'));
 const head = `
     <title>${manifest.name}</title>
+    <meta name="description" content="${manifest.description}">
     <link rel="manifest" href="${base}/app.webmanifest">
     <link rel="icon" href="${base}/icons/layover.svg">
     <link rel="apple-touch-icon" href="${base}/icons/apple-touch-icon.png">

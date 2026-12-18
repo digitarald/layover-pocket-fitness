@@ -37,6 +37,6 @@ export function DeviceSettings() {
     <Text style={[s.note, { marginTop: 16 }]} accessibilityLiveRegion="polite">
       {ready ? 'Ready for offline workouts.' : 'Offline workouts are not ready yet.'}
     </Text>
-    <Text style={s.note}>Use Install or Add to Home Screen in your browser to open Layover as an app.</Text>
+    <Text style={s.note}>For quick access, choose “Install” or “Add to Home Screen” in your browser.</Text>
   </>;
 }

@@ -5,7 +5,7 @@ import { confirmDelete, download, sharePrint } from './share';
 import { fmt, options } from './engine';
 import { collection, save, type Print } from './library';
 import { Sketch } from './Sketch';
-import { Button, Header, IconButton, apricot, clay, feedback, navy, paper, pine, s, serif } from './ui';
+import { Button, Header, IconButton, Wordmark, apricot, clay, feedback, navy, paper, pine, s, serif } from './ui';
 
 const time = (ms: number) => fmt(Math.floor(ms / 1000));
 
@@ -15,12 +15,12 @@ export function Collection({ back, open }: { back: () => void; open: (print: Pri
     confirmDelete(() => { if (save('prints.v1', [])) setPrints([]); });
   }
   return <FlatList contentContainerStyle={s.content} data={prints} keyExtractor={item => String(item.started)}
-    ListHeaderComponent={<Header title="Collection" back={back}>
+    ListHeaderComponent={<Header title="Workout history" back={back}>
       {prints.length > 0 && <IconButton label="Delete all prints" icon={Trash2} onPress={clear} />}
     </Header>}
     ListEmptyComponent={<View style={{ alignItems: 'center', paddingTop: 60 }}>
       <Sketch id="hinge" width={220} height={150} />
-      <Text style={[s.name, s.center]}>Your first print is one workout away.</Text>
+      <Text style={[s.name, s.center]}>Finish a workout to see your first print.</Text>
     </View>}
     renderItem={({ item }) => <Pressable accessibilityRole="button" onPress={() => open(item)}
       style={state => [s.row, s.rule, { gap: 14, paddingVertical: 14 }, feedback(state)]}>
@@ -64,8 +64,8 @@ export function Poster({ print, back, repeat, fresh }: {
     <Header title={fresh ? 'Nicely done.' : 'Workout print'} back={back} />
     <View ref={canvas} collapsable={false} style={{ backgroundColor: ink, padding: 16 }}>
       <View style={s.row}>
-        <Text style={{ fontFamily: serif, color: paper, fontSize: 18, fontWeight: 'bold' }}>Layover.</Text>
-        <Text style={{ color: paper, fontSize: 13 }}>Session complete</Text>
+        <Text style={{ color: paper, fontSize: 20, letterSpacing: -.5 }}><Wordmark accent={accent} /></Text>
+        <Text style={{ color: paper, fontSize: 13 }}>{new Date(print.started).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</Text>
       </View>
       <Text style={[s.center, { fontFamily: serif, color: accent, fontStyle: 'italic', fontSize: width * .18 }]}>{time(print.elapsed)}</Text>
       <Text style={[s.name, s.center, { color: paper, fontSize: width * .065, paddingBottom: 14 }]}>{options[print.selection.routine].name}</Text>
@@ -95,7 +95,7 @@ export function Poster({ print, back, repeat, fresh }: {
     {shareError && <Text accessibilityRole="alert" style={s.note}>Couldn’t export the print. Try again.</Text>}
     {failed && <Text style={s.note}>Reopen this print to retry loading the illustrations.</Text>}
     <View style={{ marginTop: 18 }}>
-      <Button label={fresh ? 'Choose another routine' : 'Repeat workout'} icon={fresh ? undefined : RotateCcw}
+      <Button label={fresh ? 'Back to workouts' : 'Repeat workout'} icon={fresh ? undefined : RotateCcw}
         onPress={fresh ? back : repeat} />
     </View>
   </ScrollView>;
